@@ -73,14 +73,14 @@ def build_worker(src):
         "by scripts/sync_resolver_codes.py.\n"
     ]
     for name in [
-        "cors", "json", "hash", "clean", "ensureSchema",
+        "cors", "json", "hash", "clean", "ensureSchema", "_ensureSchema",
         "bareCode", "staticResolveMap", "liveCode", "serveCode",
         "serveResolveApi", "privateHost", "normalizeUrl",
         "decodeEntities", "fetchTitle", "mintSuffix",
         "serveRegisterApi", "serveGenerateApi", "searchLinks",
         "serveSearchApi",
     ]:
-        parts.append(extract_function(src, name) + (("let _ensureSchemaPromise = null;" + chr(10)) if name == "ensureSchema" else ""))
+        parts.append(extract_function(src, name) + (("let _schemaReady = null;" + chr(10)) if name == "ensureSchema" else ""))
  
     worker = "\n".join(parts)
     # Drop the stats table from ensureSchema; keep only the code registry.
@@ -93,13 +93,13 @@ def build_worker(src):
     )
     # Drop the discipline fallback; disciplines are not copied.
     worker = re.sub(
-        r"\n  const disc = await disciplineCode\(code, request\);"
-        r"\n  if \(disc\) return Response\.redirect\(disc, 302\);",
+        r"\n  const disc = await disciplineCode\(code\);"
+        r"\n  if \(disc\) return Response\.redirect\(disc\.url, 302\);",
         "",
         worker,
     )
     worker = re.sub(
-        r"\n    const disc = await disciplineCode\(code, request\);"
+        r"\n    const disc = await disciplineCode\(code\);"
         r"\n    if \(disc\) \{.*?\n    \}",
         "",
         worker,
@@ -111,8 +111,8 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === "/api/generate") return serveGenerateApi(request, env);
-    if (path === "/api/register") return serveRegisterApi(request, env);
-    if (path === "/api/search") return serveSearchApi(request, env);
+    if (path === "/api/register" || path.startsWith("/api/register/")) return serveRegisterApi(request, env);
+    if (path === "/api/search" || path.startsWith("/api/search/")) return serveSearchApi(request, env);
     if (path.startsWith("/api/resolve/")) return serveResolveApi(request, env);
     if (path === "/r" || path.startsWith("/r/")) return serveCode(request, env);
     if (env.ASSETS) return env.ASSETS.fetch(request);
