@@ -1,0 +1,47 @@
+name: Sync Dragonfly codes
+
+# Continuous sync is only for codes: new codes that enter the original
+# resolver (andradepsa/dragonfly) are added here. Existing codes are
+# never deleted or changed, and backup/ keeps the previous version of
+# each code file before an update. The resolver base (resolver.html,
+# _worker.js, _routes.json) is copied once, only if missing.
+# The source repository is only read, never modified.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-dragonfly-codes
+  cancel-in-progress: false
+
+jobs:
+  sync-codes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Sync new codes from andradepsa/dragonfly (add-only, with backup)
+        run: python3 scripts/sync_resolver_codes.py
+
+      - name: Check the resolver worker syntax
+        run: |
+          cp _worker.js /tmp/_worker.mjs
+          node --check /tmp/_worker.mjs
+
+      - name: Commit new codes, if any
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resolver.html _worker.js _routes.json resolver-map.json resolve-map.json url-registry.json code-registry.json code-legacy.json backup
+          if git diff --cached --quiet; then
+            echo "No new codes; nothing to commit."
+          else
+            git commit -m "Sync new Dragonfly codes from andradepsa/dragonfly"
+            git push
+          fi
