@@ -1,0 +1,108 @@
+// Dragonfly Resolver — new project only. Stores only code + URL.
+// Register: KV (binding CODES) -> /export -> GitHub sync -> data/codes-0001.json
+// Resolve: reads the data/ folder first (raw GitHub, 60s cache); KV is only
+// a fallback for a code registered seconds ago, not yet synced to data/.
+const DATA = "https://raw.githubusercontent.com/andradepsa/dragonfly-resolver/main/data/";
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const CODE_RE = /^Dragonfly-[A-Za-z0-9]{12}$/;
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+let cache = { at: 0, map: null };
+
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+
+function mint() { // secure random suffix, rejection sampling (no modulo bias)
+  let s = "";
+  while (s.length < 12) {
+    const b = new Uint8Array(24); crypto.getRandomValues(b);
+    for (const x of b) if (x < 248 && s.length < 12) s += ALPHABET[x % 62];
+  }
+  return "Dragonfly-" + s;
+}
+
+async function urlKey(url) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
+  return "u:" + [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+function validUrl(raw) {
+  if (typeof raw !== "string" || raw.length > 2048) return null;
+  try {
+    const u = new URL(raw.trim());
+    if (u.protocol !== "https:" || u.username || u.password || !u.hostname.includes(".")) return null;
+    return u.href;
+  } catch { return null; }
+}
+
+// The data/ folder is the source of truth: codes-0001.json, codes-0002.json, ...
+async function dataMap() {
+  if (cache.map && Date.now() - cache.at < 60000) return cache.map;
+  const map = {};
+  for (let i = 1; i <= 1000; i++) {
+    const r = await fetch(DATA + "codes-" + String(i).padStart(4, "0") + ".json", { cf: { cacheTtl: 60 } }).catch(() => null);
+    if (!r || !r.ok) break;
+    Object.assign(map, await r.json().catch(() => ({})));
+  }
+  cache = { at: Date.now(), map };
+  return map;
+}
+
+async function rateOk(kv) { // global cap per minute; no IP or personal data stored
+  const k = "r:" + Math.floor(Date.now() / 60000);
+  const n = Number(await kv.get(k) || 0);
+  if (n >= 60) return false;
+  await kv.put(k, String(n + 1), { expirationTtl: 120 });
+  return true;
+}
+
+async function register(req, env) {
+  const body = await req.json().catch(() => null);
+  const url = validUrl(body && body.url);
+  if (!url) return json({ error: "invalid URL: use a full https:// address" }, 400);
+  const data = await dataMap();
+  for (const [code, u] of Object.entries(data)) if (u === url) return json({ code, url, existing: true });
+  const uk = await urlKey(url);
+  const known = await env.CODES.get(uk);
+  if (known) return json({ code: known, url, existing: true });
+  if (!(await rateOk(env.CODES))) return json({ error: "too many registrations, try again in a minute" }, 429);
+  let code;
+  do { code = mint(); } while (data[code] || await env.CODES.get("c:" + code)); // collision -> mint another
+  await env.CODES.put("c:" + code, url);
+  await env.CODES.put(uk, code);
+  return json({ code, url, existing: false }, 201);
+}
+
+async function resolveCode(code, env) {
+  if (!CODE_RE.test(code)) return null;
+  const data = await dataMap();               // 1) the data/ folder
+  if (data[code]) return data[code];
+  return env.CODES.get("c:" + code);           // 2) just registered, not synced yet
+}
+
+async function exportAll(env) {
+  const out = {}; let cursor;
+  do {
+    const page = await env.CODES.list({ prefix: "c:", cursor });
+    for (const k of page.keys) out[k.name.slice(2)] = await env.CODES.get(k.name);
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return json(out);
+}
+
+export default {
+  async fetch(req, env) {
+    const p = new URL(req.url).pathname;
+    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (req.method === "POST" && p === "/api/register") return register(req, env);
+    if (req.method === "GET" && p === "/export") return exportAll(env);
+    if (req.method === "GET" && p.startsWith("/api/resolve/")) {
+      const code = decodeURIComponent(p.slice(13));
+      const url = await resolveCode(code, env);
+      return url ? json({ code, url }) : json({ error: "code not found" }, 404);
+    }
+    if (req.method === "GET" && p.startsWith("/r/")) {
+      const url = await resolveCode(decodeURIComponent(p.slice(3)), env);
+      return url ? Response.redirect(url, 302) : json({ error: "code not found" }, 404);
+    }
+    return json({ error: "not found" }, 404);
+  }
+};

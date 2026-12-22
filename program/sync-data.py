@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Merge the worker /export into the data folders. Only code + URL.
+
+Growth rule (Paulo): the program stays in the original project; only the
+data moves. A data folder holds up to LIMIT bytes (1 GB). When it fills,
+the next data folder is created (data-0002/, data-0003/, ...) and new
+codes keep being written there. In production each new data folder is a
+new GitHub repository (dragonfly-resolver-data-0002, ...) created through
+the API when GITHUB_TOKEN is present; without a token only the local
+folder is created and the pending repository is reported, never faked.
+Never deletes an existing code; a code pointing elsewhere fails.
+"""
+import json, os, re, sys, urllib.error, urllib.request
+
+CODE = re.compile(r"^Dragonfly-[A-Za-z0-9]{12}$")
+LIMIT = int(os.environ.get("DATA_LIMIT_BYTES", 1_000_000_000))  # 1 GB
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+
+
+def data_dirs(root):
+    """data/, data-0002/, data-0003/, ... in order (existing ones)."""
+    dirs = []
+    if os.path.isdir(os.path.join(root, "data")):
+        dirs.append((1, os.path.join(root, "data")))
+    for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        m = re.fullmatch(r"data-(\d{4})", name)
+        if m and os.path.isdir(os.path.join(root, name)):
+            dirs.append((int(m.group(1)), os.path.join(root, name)))
+    return sorted(dirs)
+
+
+def dir_name(n):
+    return "data" if n == 1 else f"data-{n:04d}"
+
+
+def load_all(root):
+    """Every code + URL from every data folder. Source of truth."""
+    out = {}
+    for _, d in data_dirs(root):
+        for name in sorted(os.listdir(d)):
+            if re.fullmatch(r"codes-\d{4}\.json", name):
+                with open(os.path.join(d, name)) as f:
+                    out.update(json.load(f))
+    return out
+
+
+def resolve(root, code):
+    return load_all(root).get(code)
+
+
+def folder_bytes(d):
+    return sum(os.path.getsize(os.path.join(d, n)) for n in os.listdir(d)
+               if re.fullmatch(r"codes-\d{4}\.json", n))
+
+
+def ensure_github_repo(n, token=None, opener=urllib.request.urlopen):
+    """Create dragonfly-resolver-data-000N on GitHub. Needs a token with
+    permission to create repositories; without one, returns None and the
+    caller reports it as pending instead of pretending it exists."""
+    token = token if token is not None else (
+        os.environ.get("GH_PAT", "") or os.environ.get("GITHUB_TOKEN", ""))
+    if not token:
+        return None
+    req = urllib.request.Request(
+        "https://api.github.com/user/repos",
+        data=json.dumps({"name": f"dragonfly-resolver-data-{n:04d}",
+                         "private": False}).encode(),
+        headers={"Authorization": f"Bearer {token}",
+                 "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json"}, method="POST")
+    try:
+        with opener(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 422:  # repository already exists: reuse it
+            return {"name": f"dragonfly-resolver-data-{n:04d}",
+                    "already_existed": True}
+        raise
+
+
+def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen):
+    """Write new codes into the data folders, rolling over at the limit.
+    Returns (added, folders_created, repos_pending)."""
+    for code, target in exported.items():
+        if not CODE.match(code) or not str(target).startswith("https://"):
+            sys.exit(f"bad entry in export: {code!r}")
+    current = load_all(root)
+    for code, target in exported.items():
+        if code in current and current[code] != target:
+            sys.exit(f"conflict: {code} already points elsewhere; not writing")
+    new = {c: u for c, u in exported.items() if c not in current}
+    if not new:
+        return 0, [], []
+
+    dirs = data_dirs(root)
+    n, d = dirs[-1] if dirs else (1, os.path.join(root, "data"))
+    os.makedirs(d, exist_ok=True)
+    size = folder_bytes(d)
+    created, pending, chunk = [], [], {}
+
+    def flush():
+        if not chunk:
+            return
+        nums = [int(m.group(1)) for name in os.listdir(d)
+                if (m := re.fullmatch(r"codes-(\d{4})\.json", name))]
+        path = os.path.join(d, f"codes-{(max(nums) + 1 if nums else 1):04d}.json")
+        with open(path, "w") as f:
+            json.dump(chunk, f, sort_keys=True, separators=(",", ":"))
+            f.write("\n")
+        chunk.clear()
+
+    for code, url in sorted(new.items()):
+        entry = len(json.dumps({code: url}, separators=(",", ":")).encode())
+        if size + entry > limit and size > 0:  # folder full -> next one
+            flush()
+            n += 1
+            d = os.path.join(root, dir_name(n))
+            os.makedirs(d, exist_ok=True)
+            created.append(d)
+            if ensure_github_repo(n, token, opener) is None:
+                pending.append(f"dragonfly-resolver-data-{n:04d}")
+            size = folder_bytes(d)
+        chunk[code] = url
+        size += entry
+    flush()
+    return len(new), created, pending
+
+
+def main():
+    url = os.environ.get("WORKER_URL", "")
+    if not url or "WORKER_URL" in url:
+        print("WORKER_URL not set yet; nothing to sync."); return
+    with urllib.request.urlopen(url.rstrip("/") + "/export", timeout=30) as r:
+        exported = json.load(r)
+    before = len(load_all(ROOT))
+    added, created, pending = merge(ROOT, exported, token=os.environ.get("GH_PAT", ""))
+    print(f"{before} -> {before + added} codes; new folders: {created or 'none'}")
+    for repo in pending:
+        print(f"PENDING: create GitHub repository {repo} (no GH_PAT)")
+
+
+if __name__ == "__main__":
+    main()
