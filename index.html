@@ -1,101 +1,79 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dragonfly Resolver</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem 1rem; line-height: 1.5; color: #111; }
-  main { max-width: 42rem; margin: auto; }
-  form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.5rem 0 .5rem; }
-  label { flex-basis: 100%; font-weight: 600; }
-  input { flex: 1 1 16rem; padding: .6rem; font: inherit; }
-  button { padding: .6rem 1rem; font: inherit; cursor: pointer; }
-  .result { min-height: 1.5em; overflow-wrap: anywhere; }
-  code { overflow-wrap: anywhere; }
-</style>
-</head>
-<body>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a;background:#f8fafc}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 22px;background:#fff}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.logo span{display:inline-flex;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#14b8a6);color:#fff;align-items:center;justify-content:center}
+nav{color:#475569;font-size:14px;font-weight:600}
+.hero{padding:42px 22px 34px;text-align:center;background:linear-gradient(135deg,#082f49,#075985 48%,#0f766e);color:#fff}
+.hero small{letter-spacing:.16em;text-transform:uppercase;color:#bae6fd;font-weight:800}
+.hero h1{font-size:38px;line-height:1.05;margin:12px 0 0}
+.hero p{color:#e0f2fe;font-size:17px;line-height:1.55;max-width:620px;margin:16px auto 0}
+main{max-width:960px;margin:0 auto;padding:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.card h2{font-size:17px;margin:0 0 12px}label{display:block;font-weight:700;margin-bottom:6px;color:#334155}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px}
+button{width:100%;margin-top:10px;padding:12px;border-radius:10px;font-weight:900;cursor:pointer}
+.primary{border:0;background:linear-gradient(135deg,#0284c7,#0d9488);color:#fff}
+.secondary{border:1px solid #bae6fd;background:#e0f2fe;color:#075985}
+.out{min-height:24px;margin-top:10px;font-weight:900;color:#075985;word-break:break-all}
+h2.sec{font-size:21px;margin:24px 0 12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;text-align:center}
+.steps div{border-radius:12px;padding:14px;background:#f0f9ff;border:1px solid #bae6fd}
+.steps b{color:#0284c7;font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th{background:#082f49;color:#fff;padding:10px}td{border-top:1px solid #e2e8f0;padding:10px}
+.wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px}
+code.api{display:block;white-space:pre-wrap;word-break:break-all;background:#0f172a;color:#bae6fd;border-radius:12px;padding:16px;line-height:1.6}
+footer{padding:16px 22px;background:#082f49;color:#bae6fd;text-align:center;font-size:14px}
+.muted{color:#64748b}
+</style></head><body>
+<header><div class="logo"><span>D</span>Dragonfly Resolver</div>
+<nav>Home&nbsp;&nbsp;How it works&nbsp;&nbsp;Formats&nbsp;&nbsp;API</nav></header>
+<section class="hero"><small>Identifier · Resolver</small>
+<h1>One code for every URL</h1>
+<p>Register a URL and get a permanent code. Search the code and open the URL. Simple, fast, no login.</p></section>
 <main>
-  <h1>Dragonfly Resolver</h1>
-  <p>Register a URL. Get a code. Search the code. Open the URL.</p>
-
-  <form id="register-form">
-    <label for="url">URL</label>
-    <input id="url" type="url" required placeholder="https://example.com">
-    <button type="submit">Get code</button>
-  </form>
-  <p class="result" id="register-result" aria-live="polite"></p>
-
-  <form id="resolve-form">
-    <label for="code">Code</label>
-    <input id="code" required placeholder="Dragonfly-...">
-    <button type="submit">Open URL</button>
-  </form>
-  <p class="result" id="resolve-result" aria-live="polite"></p>
-
-  <h2>API</h2>
-  <ul>
-    <li><code>POST https://d-fly.pages.dev/api/register</code> with <code>{"url":"https://example.com"}</code></li>
-    <li><code>GET https://d-fly.pages.dev/api/resolve/Dragonfly-&lt;12&gt;</code></li>
-    <li><code>https://d-fly.pages.dev/r/Dragonfly-&lt;12&gt;</code></li>
-  </ul>
+<div class="cards">
+<div class="card"><h2>Get a code</h2><label for="url">URL</label>
+<input id="url" placeholder="https://...">
+<button class="primary" id="reg">Get code</button><div class="out" id="out1"></div></div>
+<div class="card"><h2>Resolve a code</h2><label for="code">Code</label>
+<input id="code" placeholder="Dragonfly-...">
+<button class="secondary" id="res">Open URL</button><div class="out" id="out2"></div></div>
+</div>
+<h2 class="sec">How it works</h2>
+<div class="steps"><div><b>1</b><br>Register a URL</div><div><b>2</b><br>Get a code</div>
+<div><b>3</b><br>Search the code</div><div><b>4</b><br>Open the URL</div></div>
+<h2 class="sec">Code formats</h2>
+<div class="wrap"><table>
+<tr><th>Prefix</th><th>-</th><th>_</th><th>.</th><th>~</th></tr>
+<tr><td><b>DRA</b></td><td>DRA-12</td><td>DRA_12</td><td>DRA.12</td><td>DRA~12</td></tr>
+<tr><td><b>GON</b></td><td>GON-12</td><td>GON_12</td><td>GON.12</td><td>GON~12</td></tr>
+<tr><td><b>FLY</b></td><td>FLY-12</td><td>FLY_12</td><td>FLY.12</td><td>FLY~12</td></tr>
+<tr><td><b>DRAGONFLY</b></td><td>DRAGONFLY-12</td><td>DRAGONFLY_12</td><td>DRAGONFLY.12</td><td>DRAGONFLY~12</td></tr>
+</table></div>
+<p class="muted">12 characters after the symbol. 51.6 sextillion possibilities.</p>
+<h2 class="sec">API</h2>
+<code class="api">POST /api/register {"url":"https://..."}
+GET /api/resolve/Dragonfly-&lt;12&gt;
+/r/Dragonfly-&lt;12&gt;</code>
 </main>
+<footer>Dragonfly Resolver — a simple identifier and resolver.</footer>
 <script>
-const API = "https://d-fly.pages.dev";
-
-async function readResponse(response) {
-  const text = await response.text();
-  let data = null;
-  try { data = JSON.parse(text); } catch {}
-  if (!response.ok) {
-    throw new Error((data && (data.error || data.message)) || text || "Request failed.");
-  }
-  return { data, text };
-}
-
-document.querySelector("#register-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const result = document.querySelector("#register-result");
-  result.textContent = "Loading...";
-  try {
-    const response = await fetch(API + "/api/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: document.querySelector("#url").value.trim() })
-    });
-    const { data, text } = await readResponse(response);
-    const code = (data && (data.code || data.id || data.shortCode)) ||
-      (text.match(/Dragonfly-[A-Za-z0-9_-]+/) || [])[0] || text.trim();
-    result.textContent = code ? "Code: " + code : "No code returned.";
-  } catch (error) {
-    result.textContent = "Error: " + error.message;
-  }
-});
-
-document.querySelector("#resolve-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const result = document.querySelector("#resolve-result");
-  result.textContent = "Loading...";
-  try {
-    const code = document.querySelector("#code").value.trim();
-    const response = await fetch(API + "/api/resolve/" + encodeURIComponent(code));
-    const { data, text } = await readResponse(response);
-    const url = (data && (data.url || data.target || data.destination)) ||
-      (text.match(/https?:\/\/[^\s"']+/) || [])[0];
-    result.textContent = "";
-    if (!url) {
-      result.textContent = "No URL returned.";
-      return;
-    }
-    const link = document.createElement("a");
-    link.href = url;
-    link.textContent = url;
-    result.append(link);
-  } catch (error) {
-    result.textContent = "Error: " + error.message;
-  }
-});
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+$('reg').onclick=async()=>{const u=$('url').value.trim();if(!u)return;$('out1').textContent='Working...';
+try{const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})});
+const d=await r.json();$('out1').textContent=d.code||d.error||'Could not get a code.'}catch(e){$('out1').textContent='Could not get a code.'}};
+$('res').onclick=async()=>{const c=$('code').value.trim();if(!c)return;$('out2').textContent='Searching...';
+try{const r=await fetch('/api/resolve/'+encodeURIComponent(c));const d=await r.json();
+$('out2').textContent='';
+if(d.url&&d.url.startsWith('https://')){const a=document.createElement('a');
+a.href=d.url;a.target='_blank';a.rel='noopener';a.textContent=d.url;$('out2').appendChild(a)}
+else{$('out2').textContent=d.error||'Code not found.'}}
+catch(e){$('out2').textContent='Could not search.'}};
+</script></body></html>
