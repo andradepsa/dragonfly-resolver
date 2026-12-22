@@ -1,0 +1,17 @@
+name: Test rollover (manual only)
+# Paulo's real GitHub test: 300 registrations, lowered limit, and see if
+# another project is created automatically at the limit. Manual only:
+# nothing scheduled, nothing automatic.
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 300 registrations, lowered limit, automatic new project
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          REQUIRE_GH_PAT: "1"
+        run: python3 program/test_github_rollover.py

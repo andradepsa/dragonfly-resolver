@@ -1,0 +1,24 @@
+name: Sync data
+on:
+  schedule: [{ cron: "*/5 * * * *" }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: sync-data
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Merge worker export into data folders (only code + URL, never deletes)
+        env:
+          WORKER_URL: "https://dragonfly-resolver.andradepsa-633.workers.dev"
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python3 program/sync-data.py .
+      - name: Commit only if changed
+        run: |
+          git add data data-*/ 2>/dev/null || git add data
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync codes to data folders"
+          git push
