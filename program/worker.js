@@ -1,4 +1,5 @@
-// Dragonfly Resolver — new project only. Stores only code + URL.
+// Dragonfly Resolver — new project only. data/ stores only code + URL.
+// Counts live only in KV (n:<code>, n:total): aggregate numbers, no IP/personal data.
 // Register: KV (binding CODES) -> /export -> GitHub sync -> data/codes-0001.json
 // Resolve: reads the data/ folder first (raw GitHub, 60s cache); KV is only
 // a fallback for a code registered seconds ago, not yet synced to data/.
@@ -78,6 +79,14 @@ async function resolveCode(code, env) {
   return env.CODES.get("c:" + code);           // 2) just registered, not synced yet
 }
 
+async function countOpen(code, env) { // +1 for this code and for the total; returns code count
+  const n = Number(await env.CODES.get("n:" + code) || 0) + 1;
+  const t = Number(await env.CODES.get("n:total") || 0) + 1;
+  await env.CODES.put("n:" + code, String(n));
+  await env.CODES.put("n:total", String(t));
+  return n;
+}
+
 async function exportAll(env) {
   const out = {}; let cursor;
   do {
@@ -94,14 +103,24 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (req.method === "POST" && p === "/api/register") return register(req, env);
     if (req.method === "GET" && p === "/export") return exportAll(env);
+    if (req.method === "GET" && p === "/api/stats")
+      return json({ total: Number(await env.CODES.get("n:total") || 0) });
+    if (req.method === "GET" && p.startsWith("/api/stats/")) {
+      const code = decodeURIComponent(p.slice(11));
+      if (!CODE_RE.test(code)) return json({ error: "code not found" }, 404);
+      return json({ code, opens: Number(await env.CODES.get("n:" + code) || 0) });
+    }
     if (req.method === "GET" && p.startsWith("/api/resolve/")) {
       const code = decodeURIComponent(p.slice(13));
       const url = await resolveCode(code, env);
-      return url ? json({ code, url }) : json({ error: "code not found" }, 404);
+      return url ? json({ code, url, opens: await countOpen(code, env) }) : json({ error: "code not found" }, 404);
     }
     if (req.method === "GET" && p.startsWith("/r/")) {
-      const url = await resolveCode(decodeURIComponent(p.slice(3)), env);
-      return url ? Response.redirect(url, 302) : json({ error: "code not found" }, 404);
+      const code = decodeURIComponent(p.slice(3));
+      const url = await resolveCode(code, env);
+      if (!url) return json({ error: "code not found" }, 404);
+      await countOpen(code, env);
+      return Response.redirect(url, 302);
     }
     return json({ error: "not found" }, 404);
   }
