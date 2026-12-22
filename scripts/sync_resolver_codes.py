@@ -99,8 +99,8 @@ def build_worker(src):
         worker,
     )
     worker = re.sub(
-        r"\n    const disc = await disciplineCode\(code\);"
-        r"\n    if \(disc\) \{.*?\n    \}",
+        r"\n  const disc = await disciplineCode\(code\);"
+        r"\n  if \(disc\) \{.*?\n    \}",
         "",
         worker,
         flags=re.S,
