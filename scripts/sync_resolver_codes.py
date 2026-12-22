@@ -54,7 +54,7 @@ def extract_function(src, name):
     if not m:
         raise SystemExit(f"function {name} not found in source _worker.js")
     nxt = re.search(
-        r"^(?:async function|function|const [A-Z_]+ =|let _|export default)\b",
+                r"^(?:async function|function|const [A-Z_]+ =|let _|export default )",
         src[m.end():],
         re.M,
     )
