@@ -17,7 +17,7 @@ says so clearly (local proof only). The GitHub workflow sets
 REQUIRE_GH_PAT=1, so there a missing secret fails instead of simulating.
 """
 import base64, importlib.util, io, json, os, re, secrets, shutil, string
-import sys, tempfile, urllib.error, urllib.request
+import sys, tempfile, time, urllib.error, urllib.request
 
 spec = importlib.util.spec_from_file_location(
     "sync", os.path.join(os.path.dirname(__file__), "sync-data.py"))
@@ -44,8 +44,9 @@ ALPHABET = string.ascii_letters + string.digits
 class GitHub:
     """Minimal API client; opener is injectable for local simulation."""
 
-    def __init__(self, token, opener=urllib.request.urlopen):
-        self.token, self.opener = token, opener
+    def __init__(self, token, opener=urllib.request.urlopen,
+                 sleeper=time.sleep):
+        self.token, self.opener, self.sleeper = token, opener, sleeper
 
     def call(self, method, path, body=None):
         req = urllib.request.Request(
@@ -55,13 +56,24 @@ class GitHub:
                      "Accept": "application/vnd.github+json",
                      "User-Agent": sync.USER_AGENT,
                      "Content-Type": "application/json"})
-        try:
-            with self.opener(req, timeout=30) as r:
-                return r.status, json.load(r)
-        except urllib.error.HTTPError as e:
-            return e.code, json.load(e) if e.fp else {}
+        wait = 5
+        for attempt in range(6):
+            try:
+                with self.opener(req, timeout=30) as r:
+                    return r.status, json.load(r)
+            except urllib.error.HTTPError as e:
+                body = json.load(e) if e.fp else {}
+                if e.code not in (403, 429) or attempt == 5:
+                    return e.code, body
+                retry = e.headers.get("Retry-After") if e.headers else None
+                pause = min(int(retry), 120) if str(retry).isdigit() else wait
+                print(f"HTTP {e.code} (secondary limit?): waiting "
+                      f"{pause}s, retrying same request")
+                self.sleeper(pause); wait = min(wait * 2, 60)
 
     def ensure_repo(self, name):
+        if self.repo_exists(name):
+            return "already existed, reused"
         status, _ = self.call("POST", "/user/repos",
                               {"name": name, "private": False,
                                "description": "Dragonfly Resolver data "
@@ -150,7 +162,7 @@ def simulated_github():
                 return reply(201, {})
         return reply(404, {})
 
-    return GitHub("simulated", opener)
+    return GitHub("simulated", opener, sleeper=lambda s: None)
 
 
 def main():

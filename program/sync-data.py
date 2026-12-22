@@ -10,7 +10,7 @@ the API when GITHUB_TOKEN is present; without a token only the local
 folder is created and the pending repository is reported, never faked.
 Never deletes an existing code; a code pointing elsewhere fails.
 """
-import json, os, re, sys, urllib.error, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.request
 
 CODE = re.compile(r"^Dragonfly-[A-Za-z0-9]{12}$")
 LIMIT = int(os.environ.get("DATA_LIMIT_BYTES", 1_000_000_000))  # 1 GB
@@ -19,6 +19,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 # children dragonfly-resolver-data-0002, -0003, -0004, ... always
 # parent name + "data" + 4-digit sequence number.
 PARENT = "dragonfly-resolver"
+OWNER = "andradepsa"
 USER_AGENT = "dragonfly-resolver-sync/1.0 (+https://github.com/andradepsa/dragonfly-resolver)"
 
 
@@ -62,30 +63,53 @@ def folder_bytes(d):
                if re.fullmatch(r"codes-\d{4}\.json", n))
 
 
-def ensure_github_repo(n, token=None, opener=urllib.request.urlopen):
-    """Create dragonfly-resolver-data-000N on GitHub. Needs a token with
-    permission to create repositories; without one, returns None and the
-    caller reports it as pending instead of pretending it exists."""
+def ensure_github_repo(n, token=None, opener=urllib.request.urlopen,
+                       sleeper=time.sleep):
+    """Create dragonfly-resolver-data-000N on GitHub (same name always).
+    Existing repository is reused. HTTP 403/429 (GitHub secondary rate
+    limit when creating repositories in sequence): wait with a growing
+    pause (Retry-After if sent) and retry; never invent another name.
+    Without a token returns None; caller reports it as pending."""
     token = token if token is not None else (
         os.environ.get("GH_PAT", "") or os.environ.get("GITHUB_TOKEN", ""))
     if not token:
         return None
-    req = urllib.request.Request(
-        "https://api.github.com/user/repos",
-        data=json.dumps({"name": repo_name(n),
-                         "private": False}).encode(),
-        headers={"Authorization": f"Bearer {token}",
-                 "Accept": "application/vnd.github+json",
-                 "User-Agent": USER_AGENT,
-                 "Content-Type": "application/json"}, method="POST")
-    try:
-        with opener(req, timeout=30) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code == 422:  # repository already exists: reuse it
-            return {"name": repo_name(n),
-                    "already_existed": True}
-        raise
+    name = repo_name(n)
+    headers = {"Authorization": f"Bearer {token}",
+               "Accept": "application/vnd.github+json",
+               "User-Agent": USER_AGENT,
+               "Content-Type": "application/json"}
+
+    def call(method, path, body=None):
+        req = urllib.request.Request(
+            "https://api.github.com" + path, method=method,
+            data=json.dumps(body).encode() if body is not None else None,
+            headers=headers)
+        try:
+            with opener(req, timeout=30) as r:
+                return r.status, json.load(r), None
+        except urllib.error.HTTPError as e:
+            return e.code, {}, e.headers
+
+    wait = 5
+    for attempt in range(6):
+        status, _, _ = call("GET", f"/repos/{OWNER}/{name}")
+        if status == 200:
+            return {"name": name, "already_existed": True}
+        status, body, hdrs = call("POST", "/user/repos",
+                                  {"name": name, "private": False})
+        if status in (200, 201):
+            return body
+        if status == 422:  # already exists: reuse it
+            return {"name": name, "already_existed": True}
+        if status not in (403, 429) or attempt == 5:
+            raise SystemExit(f"FAIL: could not create/see repository "
+                             f"{name} (HTTP {status})")
+        retry = hdrs.get("Retry-After") if hdrs else None
+        pause = min(int(retry), 120) if str(retry).isdigit() else wait
+        print(f"HTTP {status} creating {name}: waiting {pause}s, "
+              f"retrying same name")
+        sleeper(pause); wait = min(wait * 2, 60)
 
 
 def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen):
