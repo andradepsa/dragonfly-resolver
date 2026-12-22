@@ -7,7 +7,11 @@
 header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 22px;background:#fff}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
 .logo span{display:inline-flex;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#14b8a6);color:#fff;align-items:center;justify-content:center}
-nav{color:#475569;font-size:14px;font-weight:600}
+.counter{text-align:center;padding:28px 18px;background:#fff;border:1px solid #e2e8f0;border-radius:14px}
+.counter small{letter-spacing:.14em;text-transform:uppercase;font-weight:900;color:#0f172a}
+.counter b{display:block;font-size:clamp(38px,8vw,64px);line-height:1.05;color:#486581;margin:14px 0 8px}
+.counter p{margin:0;color:#475569;font-weight:700}
+footer a{color:#bae6fd}
 .hero{padding:42px 22px 34px;text-align:center;background:linear-gradient(135deg,#082f49,#075985 48%,#0f766e);color:#fff}
 .hero small{letter-spacing:.16em;text-transform:uppercase;color:#bae6fd;font-weight:800}
 .hero h1{font-size:38px;line-height:1.05;margin:12px 0 0}
@@ -32,8 +36,7 @@ code.api{display:block;white-space:pre-wrap;word-break:break-all;background:#0f1
 footer{padding:16px 22px;background:#082f49;color:#bae6fd;text-align:center;font-size:14px}
 .muted{color:#64748b}
 </style></head><body>
-<header><div class="logo"><span>D</span>Dragonfly Resolver</div>
-<nav>Home&nbsp;&nbsp;What is it&nbsp;&nbsp;How it works&nbsp;&nbsp;Formats&nbsp;&nbsp;API</nav></header>
+<header><div class="logo"><span>D</span>Dragonfly Resolver</div></header>
 <section class="hero"><small>Identifier · Resolver</small>
 <h1>One code for every URL</h1>
 <p>Register a URL and get a permanent code. Search the code and open the URL. Simple, fast, no login.</p></section>
@@ -47,7 +50,7 @@ footer{padding:16px 22px;background:#082f49;color:#bae6fd;text-align:center;font
 <button class="secondary" id="res">Open URL</button><div class="out" id="out2"></div></div>
 </div>
 <h2 class="sec">Resolutions</h2>
-<div class="steps"><div><b id="total">—</b><br>Total times codes were opened</div><div><b>Free</b><br>Register and resolve, no login</div><div><b>No limit</b><br>Register as many URLs as you need</div></div>
+<div class="counter"><small>How many are being resolved?</small><b id="total">—</b><p>Total Dragonfly resolutions to date (all time)</p></div>
 <h2 class="sec">What is the Dragonfly identifier?</h2>
 <div class="card"><p>A Dragonfly code is a permanent identifier for a URL. Register a URL once and get one code. The same URL always returns the same code. Search the code at any time and open the URL.</p>
 <p class="muted">Designed for people and machines: articles, activities, courses, books, videos, pages and any work that needs to be found again without depending on a long address.</p></div>
@@ -73,11 +76,11 @@ GET /api/resolve/Dragonfly-&lt;12&gt;  (returns url + opens)
 GET /api/stats  (total opens) · GET /api/stats/Dragonfly-&lt;12&gt;
 /r/Dragonfly-&lt;12&gt;</code>
 </main>
-<footer>Dragonfly Resolver — a simple identifier and resolver.</footer>
+<footer>Dragonfly Resolver — a simple identifier and resolver. · <a href="https://busca-cv-lattes.cnpq.br/curriculo/7286865766488458" target="_blank" rel="noopener">Lattes</a></footer>
 <script>
 const API='https://dragonfly-resolver.andradepsa-633.workers.dev';
 const $=id=>document.getElementById(id);
-fetch(API+'/api/stats').then(r=>r.json()).then(d=>{$('total').textContent=d.total}).catch(()=>{});
+fetch(API+'/api/stats').then(r=>r.json()).then(d=>{$('total').textContent=Number(d.total||0).toLocaleString('en-US')}).catch(()=>{});
 $('reg').onclick=async()=>{const u=$('url').value.trim();if(!u)return;$('out1').textContent='Working...';
 try{const r=await fetch(API+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})});
 const d=await r.json();$('out1').textContent=d.code||d.error||'Could not get a code.'}catch(e){$('out1').textContent='Could not get a code.'}};
