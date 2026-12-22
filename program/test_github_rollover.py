@@ -16,7 +16,7 @@ Without GH_PAT it runs the same flow against a simulated GitHub API and
 says so clearly (local proof only). The GitHub workflow sets
 REQUIRE_GH_PAT=1, so there a missing secret fails instead of simulating.
 """
-import base64, importlib.util, io, json, os, secrets, shutil, string
+import base64, importlib.util, io, json, os, re, secrets, shutil, string
 import sys, tempfile, urllib.error, urllib.request
 
 spec = importlib.util.spec_from_file_location(
@@ -24,6 +24,18 @@ spec = importlib.util.spec_from_file_location(
 sync = importlib.util.module_from_spec(spec); spec.loader.exec_module(sync)
 
 OWNER = "andradepsa"
+# Naming pattern (Paulo, 2026-12-21): parent dragonfly-resolver; data
+# children dragonfly-resolver-data-0002, -0003, ... In this TEST the
+# children are dragonfly-resolver-data-test-0002, -0003, ... so the
+# production sequence is never polluted. No other name is allowed.
+PARENT = "dragonfly-resolver"
+TEST_REPO = re.compile(r"^dragonfly-resolver-data-test-\d{4}$")
+
+
+def test_repo_name(n):
+    name = f"{PARENT}-data-test-{n:04d}"
+    assert TEST_REPO.match(name), f"name outside the pattern: {name}"
+    return name
 LIMIT = 3000          # lowered only for this test; real limit is 1 GB
 COUNT = 300
 ALPHABET = string.ascii_letters + string.digits
@@ -41,6 +53,7 @@ class GitHub:
             data=json.dumps(body).encode() if body is not None else None,
             headers={"Authorization": f"Bearer {self.token}",
                      "Accept": "application/vnd.github+json",
+                     "User-Agent": sync.USER_AGENT,
                      "Content-Type": "application/json"})
         try:
             with self.opener(req, timeout=30) as r:
@@ -180,7 +193,7 @@ def main():
             if n == 1:
                 written.update(folder_entries)  # original project folder
                 continue
-            repo = f"dragonfly-resolver-data-test-{n:04d}"
+            repo = test_repo_name(n)
             print(f"folder {os.path.basename(d)} -> {repo}: "
                   f"{gh.ensure_repo(repo)}")
             gh.write_data_file(repo, folder_entries)
@@ -189,7 +202,7 @@ def main():
         # Verification: repositories exist, nothing lost, resolves.
         for n, _ in dirs:
             if n > 1:
-                repo = f"dragonfly-resolver-data-test-{n:04d}"
+                repo = test_repo_name(n)
                 assert gh.repo_exists(repo), f"{repo} does not exist"
                 print(f"verified repository exists: {OWNER}/{repo}")
         present = {c: u for c, u in written.items() if c in entries}

@@ -15,6 +15,15 @@ import json, os, re, sys, urllib.error, urllib.request
 CODE = re.compile(r"^Dragonfly-[A-Za-z0-9]{12}$")
 LIMIT = int(os.environ.get("DATA_LIMIT_BYTES", 1_000_000_000))  # 1 GB
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+# Naming pattern (Paulo, 2026-12-21): parent dragonfly-resolver; data
+# children dragonfly-resolver-data-0002, -0003, -0004, ... always
+# parent name + "data" + 4-digit sequence number.
+PARENT = "dragonfly-resolver"
+USER_AGENT = "dragonfly-resolver-sync/1.0 (+https://github.com/andradepsa/dragonfly-resolver)"
+
+
+def repo_name(n):
+    return f"{PARENT}-data-{n:04d}"
 
 
 def data_dirs(root):
@@ -63,17 +72,18 @@ def ensure_github_repo(n, token=None, opener=urllib.request.urlopen):
         return None
     req = urllib.request.Request(
         "https://api.github.com/user/repos",
-        data=json.dumps({"name": f"dragonfly-resolver-data-{n:04d}",
+        data=json.dumps({"name": repo_name(n),
                          "private": False}).encode(),
         headers={"Authorization": f"Bearer {token}",
                  "Accept": "application/vnd.github+json",
+                 "User-Agent": USER_AGENT,
                  "Content-Type": "application/json"}, method="POST")
     try:
         with opener(req, timeout=30) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         if e.code == 422:  # repository already exists: reuse it
-            return {"name": f"dragonfly-resolver-data-{n:04d}",
+            return {"name": repo_name(n),
                     "already_existed": True}
         raise
 
@@ -118,7 +128,7 @@ def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen
             os.makedirs(d, exist_ok=True)
             created.append(d)
             if ensure_github_repo(n, token, opener) is None:
-                pending.append(f"dragonfly-resolver-data-{n:04d}")
+                pending.append(repo_name(n))
             size = folder_bytes(d)
         chunk[code] = url
         size += entry
@@ -126,12 +136,21 @@ def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen
     return len(new), created, pending
 
 
+def fetch_export(url, opener=urllib.request.urlopen):
+    """GET <worker>/export. Own User-Agent + Accept: without them the
+    worker/Cloudflare answered HTTP 403 to plain urllib (2026-12-21)."""
+    req = urllib.request.Request(
+        url.rstrip("/") + "/export",
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    with opener(req, timeout=30) as r:
+        return json.load(r)
+
+
 def main():
     url = os.environ.get("WORKER_URL", "")
     if not url or "WORKER_URL" in url:
         print("WORKER_URL not set yet; nothing to sync."); return
-    with urllib.request.urlopen(url.rstrip("/") + "/export", timeout=30) as r:
-        exported = json.load(r)
+    exported = fetch_export(url)
     before = len(load_all(ROOT))
     added, created, pending = merge(ROOT, exported, token=os.environ.get("GH_PAT", ""))
     print(f"{before} -> {before + added} codes; new folders: {created or 'none'}")
