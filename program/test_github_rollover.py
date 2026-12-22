@@ -38,6 +38,7 @@ def test_repo_name(n):
     return name
 LIMIT = 3000          # lowered only for this test; real limit is 1 GB
 COUNT = 300
+CREATE_PAUSE = 60  # one child per minute (Paulo)
 ALPHABET = string.ascii_letters + string.digits
 
 
@@ -47,6 +48,7 @@ class GitHub:
     def __init__(self, token, opener=urllib.request.urlopen,
                  sleeper=time.sleep):
         self.token, self.opener, self.sleeper = token, opener, sleeper
+        self.created = 0
 
     def call(self, method, path, body=None):
         req = urllib.request.Request(
@@ -74,12 +76,16 @@ class GitHub:
     def ensure_repo(self, name):
         if self.repo_exists(name):
             return "already existed, reused"
+        if self.created:  # fixed pause between one child and the next
+            print(f"waiting {CREATE_PAUSE}s before creating {name}")
+            self.sleeper(CREATE_PAUSE)
         status, _ = self.call("POST", "/user/repos",
                               {"name": name, "private": False,
                                "description": "Dragonfly Resolver data "
                                               "rollover TEST - code and "
                                               "URL only."})
         if status == 201:
+            self.created += 1
             return "created"
         if status == 422:  # already exists: reuse, never delete
             status, _ = self.call("GET", f"/repos/{OWNER}/{name}")

@@ -20,6 +20,8 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 # parent name + "data" + 4-digit sequence number.
 PARENT = "dragonfly-resolver"
 OWNER = "andradepsa"
+CREATE_PAUSE = 60  # one child per minute (Paulo)
+_created = 0  # children created in this run
 USER_AGENT = "dragonfly-resolver-sync/1.0 (+https://github.com/andradepsa/dragonfly-resolver)"
 
 
@@ -91,14 +93,19 @@ def ensure_github_repo(n, token=None, opener=urllib.request.urlopen,
         except urllib.error.HTTPError as e:
             return e.code, {}, e.headers
 
+    global _created
     wait = 5
     for attempt in range(6):
         status, _, _ = call("GET", f"/repos/{OWNER}/{name}")
         if status == 200:
             return {"name": name, "already_existed": True}
+        if _created and attempt == 0:  # fixed pause between children
+            print(f"waiting {CREATE_PAUSE}s before creating {name}")
+            sleeper(CREATE_PAUSE)
         status, body, hdrs = call("POST", "/user/repos",
                                   {"name": name, "private": False})
         if status in (200, 201):
+            _created += 1
             return body
         if status == 422:  # already exists: reuse it
             return {"name": name, "already_existed": True}
@@ -112,7 +119,8 @@ def ensure_github_repo(n, token=None, opener=urllib.request.urlopen,
         sleeper(pause); wait = min(wait * 2, 60)
 
 
-def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen):
+def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen,
+          sleeper=time.sleep):
     """Write new codes into the data folders, rolling over at the limit.
     Returns (added, folders_created, repos_pending)."""
     for code, target in exported.items():
@@ -151,7 +159,7 @@ def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen
             d = os.path.join(root, dir_name(n))
             os.makedirs(d, exist_ok=True)
             created.append(d)
-            if ensure_github_repo(n, token, opener) is None:
+            if ensure_github_repo(n, token, opener, sleeper) is None:
                 pending.append(repo_name(n))
             size = folder_bytes(d)
         chunk[code] = url
