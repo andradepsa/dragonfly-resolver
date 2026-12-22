@@ -65,12 +65,13 @@ GET /api/resolve/Dragonfly-&lt;12&gt;
 </main>
 <footer>Dragonfly Resolver — a simple identifier and resolver.</footer>
 <script>
+const API='https://dragonfly-resolver.andradepsa-633.workers.dev';
 const $=id=>document.getElementById(id);
 $('reg').onclick=async()=>{const u=$('url').value.trim();if(!u)return;$('out1').textContent='Working...';
-try{const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})});
+try{const r=await fetch(API+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})});
 const d=await r.json();$('out1').textContent=d.code||d.error||'Could not get a code.'}catch(e){$('out1').textContent='Could not get a code.'}};
 $('res').onclick=async()=>{const c=$('code').value.trim();if(!c)return;$('out2').textContent='Searching...';
-try{const r=await fetch('/api/resolve/'+encodeURIComponent(c));const d=await r.json();
+try{const r=await fetch(API+'/api/resolve/'+encodeURIComponent(c));const d=await r.json();
 $('out2').textContent='';
 if(d.url&&d.url.startsWith('https://')){const a=document.createElement('a');
 a.href=d.url;a.target='_blank';a.rel='noopener';a.textContent=d.url;$('out2').appendChild(a)}
