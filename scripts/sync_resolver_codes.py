@@ -100,7 +100,7 @@ def build_worker(src):
     )
     worker = re.sub(
         r"\n  const disc = await disciplineCode\(code\);"
-        r"\n  if \(disc\) \{.*?\n    \}",
+                r"\n  if \(disc\) \{.*?\}\); \}",
         "",
         worker,
         flags=re.S,
