@@ -42,3 +42,17 @@ No login required. The same URL always gets the same code.
 ## Secondary attach test status
 
 Updated 2026-12-23 04:35 America/Sao_Paulo. Secondary test page: https://andradepsa.github.io/dragonfly-resolver/attach.html . It is built from the whole approved page, with only the attach card, scoped CSS and attach script inserted. End to end test run 2: 24 PASS, 2 FAIL. The failures were the missing dark media query in the approved page and the API test base. The API base was fixed and run 3 was requested. Empty attach files are refused. The main page was not changed.
+
+## Correcao 2026-12-23 12:37 (America/Sao_Paulo) — leitura estatica, sem limite de programa
+
+Erro: a API do Worker respondeu 429 / erro 1027 (limite diario gratuito de 100.000 requisicoes da conta Cloudflare inteira; painel mostrava 147.602/100.000 no dia UTC, reset a meia-noite UTC = 21:00 BRT). Parou entre 07:17 e 08:08 de 2026-12-23. Nao era o codigo da pagina.
+
+Correcao gratis e sem apagar codigo nem mudar interface/URL/codigos existentes:
+- Total: pagina le `data/stats.json` (arquivo pronto), nao chama `/api/stats`.
+- Resolver e gerar para URL ja conhecida: pagina le `data/index.json` + `data/codes-*.json` com cache do navegador (`force-cache`), nao chama o Worker. Mesmo codigo de antes.
+- URL nova com Worker fora do ar: codigo deterministico gerado na pagina (SHA-256 da URL, formato `Dragonfly-` + 12), guardado no navegador e enfileirado; quando o Worker voltar, a pagina registra o mesmo codigo (Worker aceita `code` valido enviado). Resolve na hora neste navegador; para outros, apos o registro/sync.
+- Worker continua existindo para registro/contagem; leitura nao depende mais dele.
+
+AVISO PARA AS OUTRAS FRENTES (resolver uma por vez; esta foi so o gerador/resolvedor): Central de Estudos e o gerador de papers usam a mesma conta Cloudflare e vao bater no mesmo limite 1027/429. Aplicar o mesmo padrao la: ler arquivo pronto/estatico com cache, sem chamar programa (Worker/Pages Function) a cada leitura. Programa so para escrita rara.
+
+Manutencao: ao criar `data/codes-0015.json` etc., acrescentar o arquivo em `data/index.json`; atualizar `data/stats.json` a partir do total do Worker quando ele estiver no ar (sync de 5 min ja chama o Worker uma vez).
