@@ -16,4 +16,4 @@ jobs:
           grep -iE 'etag|last-modified|cache-control' /tmp/headers.txt || true
           cmp -s /tmp/public.html attach.html && echo PUBLIC_EQUALS_REPO || echo PUBLIC_DIFFERS_CACHE_OR_VERSION
       - name: End to end tests
-        run: node program/test-secondary.mjs
+        run: python3 program/build-secondary.py && node program/test-secondary.mjs
