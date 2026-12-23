@@ -18,10 +18,10 @@ p = mod.papers(2, opener=fake(json.dumps([
     {"code": "RmaciUFmkAHg", "slug": "signed-y", "base": "https://d-fly.pages.dev"}]).encode()))
 assert p == {"Dragonfly-j4Ce32soxrpe": "https://d-fly.pages.dev/articles/gaze-x/",
              "Dragonfly-RmaciUFmkAHg": "https://d-fly.pages.dev/articles/signed-y/"}, p
-xml = ("<urlset><loc>https://www.matematico10.com.br/atividades/6-ano/matematica/a.html</loc>"
+xml = ("<urlset><loc>https://www.matematico10.com.br/projetos/B/trilha-teste</loc>"
        "<loc>https://www.matematico10.com.br/sobre.html</loc></urlset>").encode()
 c = mod.central(5, opener=fake(xml))
-assert list(c.values()) == ["https://www.matematico10.com.br/atividades/6-ano/matematica/a.html"], c
+assert list(c.values()) == ["https://www.matematico10.com.br/projetos/B/trilha-teste"], c
 assert mod.codigo_central(list(c.values())[0]) == next(iter(c))
 print("OK fontes papers+Central: codigo e URL exatos")
 with tempfile.TemporaryDirectory() as td:
