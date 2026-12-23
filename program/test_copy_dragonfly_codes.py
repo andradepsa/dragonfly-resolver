@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as td:
     try:
         mod.copy(root, {"Dragonfly-j4Ce32soxrpe": "https://example.com/outra"}, limit_bytes=200)
         raise AssertionError("conflito nao detectado")
-    except Exception as e:
+    except BaseException as e:  # sync-data usa SystemExit no conflito
         print(f"OK conflito recusado: {e}")
     assert mod.sync.load_all(root)["Dragonfly-j4Ce32soxrpe"] == p["Dragonfly-j4Ce32soxrpe"]
     # Backup pequeno: snapshot, integridade, identico nao duplica,
