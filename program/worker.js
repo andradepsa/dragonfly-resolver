@@ -5,19 +5,19 @@
 // a fallback for a code registered seconds ago, not yet synced to data/.
 const DATA = "https://raw.githubusercontent.com/andradepsa/dragonfly-resolver/main/data/";
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-const CODE_RE = /^Dragonfly-[A-Za-z0-9]{12}$/;
+const CODE_RE = /^(?:Dragonfly-|(?:DRA|GON|FLY|DRAGONFLY)[-_.~])[A-Za-z0-9]{12}$/; const FORMAT_RE = /^(?:DRA|GON|FLY|DRAGONFLY)[-_.~]$/;
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
 let cache = { at: 0, map: null };
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 
-function mint() { // secure random suffix, rejection sampling (no modulo bias)
+function mint(format) { // secure random suffix, rejection sampling (no modulo bias)
   let s = "";
   while (s.length < 12) {
     const b = new Uint8Array(24); crypto.getRandomValues(b);
     for (const x of b) if (x < 248 && s.length < 12) s += ALPHABET[x % 62];
   }
-  return "Dragonfly-" + s;
+  return (FORMAT_RE.test(format || "") ? format : "Dragonfly-") + s;
 }
 
 async function urlKey(url) {
@@ -66,7 +66,7 @@ async function register(req, env) {
   if (known) return json({ code: known, url, existing: true });
   if (!(await rateOk(env.CODES))) return json({ error: "too many registrations, try again in a minute" }, 429);
   let code;
-  do { code = mint(); } while (data[code] || await env.CODES.get("c:" + code)); // collision -> mint another
+  do { code = mint(body.format); } while (data[code] || await env.CODES.get("c:" + code)); // collision -> mint another
   await env.CODES.put("c:" + code, url);
   await env.CODES.put(uk, code);
   return json({ code, url, existing: false }, 201);
@@ -76,7 +76,7 @@ async function resolveCode(code, env) {
   if (!CODE_RE.test(code)) return null;
   const data = await dataMap();               // 1) the data/ folder
   if (data[code]) return data[code];
-  return env.CODES.get("c:" + code);           // 2) just registered, not synced yet
+  const alt = "Dragonfly-" + code.slice(-12); if (data[alt]) return data[alt]; return (await env.CODES.get("c:" + code)) || env.CODES.get("c:" + alt);           // 2) just registered, not synced yet
 }
 
 async function countOpen(code, env) { // +1 for this code and for the total; returns code count
