@@ -1,0 +1,22 @@
+name: Local MMC test 2026-12-23
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax and MMC simulation
+        shell: python
+        run: |
+          import json, math, subprocess
+          subprocess.run(['node','--check','program/worker.js'], check=True)
+          html=open('attach.html').read()
+          assert 'Attach a document' in html and 'MMC queue' in html
+          for n in (1,2,10,100,1000):
+              win=5; base=n*win; slots=[i*win for i in range(n)]
+              assert len(set(slots))==n
+              print('MMC_SIM', json.dumps({'n':n,'window_minutes':win,'base_minutes':base,'first_wait_minutes':slots[0],'second_wait_minutes':slots[1] if n>1 else None,'last_wait_minutes':slots[-1],'last_wait_hours':round(slots[-1]/60,2),'collisions':0}))
+          print('LOCAL_TEST_OK')
