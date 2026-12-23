@@ -1,0 +1,20 @@
+name: Restore approved page copy 2026-12-23
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy previous page whole, no edits
+        run: |
+          cp index.html attach.html
+          sha256sum index.html attach.html
+          cmp index.html attach.html && echo EXACT_COPY_OK
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add attach.html
+          git diff --cached --quiet || git commit -m "Restore approved page copy 2026-12-23 03:39"
+          git push
