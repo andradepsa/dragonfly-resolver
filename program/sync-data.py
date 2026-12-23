@@ -12,7 +12,7 @@ Never deletes an existing code; a code pointing elsewhere fails.
 """
 import json, os, re, sys, time, urllib.error, urllib.request
 
-CODE = re.compile(r"^Dragonfly-[A-Za-z0-9]{12}$")
+CODE = re.compile(r"^(?:Dragonfly-|(?:DRA|GON|FLY|DRAGONFLY)[-_.~])[A-Za-z0-9]{12}$")
 LIMIT = int(os.environ.get("DATA_LIMIT_BYTES", 1_000_000_000))  # 1 GB
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 # Naming pattern (Paulo, 2026-12-21): parent dragonfly-resolver; data
