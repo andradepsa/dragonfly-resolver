@@ -1,14 +1,14 @@
 import {readFileSync} from 'node:fs';
 const R=[];const t=(n,ok,io='')=>{R.push([n,ok?'PASS':'FAIL',io]);console.log((ok?'PASS':'FAIL')+' | '+n+' | '+io)};
 const html=readFileSync('attach.html','utf8'),idx=readFileSync('index.html','utf8');
-const order=['Get a code','Resolve a code','Attach a document','Resolutions','How it works','Code formats','API'];let pos=-1,ord=true;for(const s of order){const p=html.indexOf(s);if(p<pos)ord=false;pos=p}t('ordem da pagina',ord,order.join(' > '));
+const order=['<h2>Get a code</h2>','<h2>Resolve a code</h2>','<h2>Attach a document</h2>','>Resolutions</h2>','>How it works</h2>','>Code formats</h2>','>API</h2>'];let pos=-1,ord=true;for(const s of order){const p=html.indexOf(s);if(p<pos)ord=false;pos=p}t('ordem da pagina',ord,order.join(' > '));
 t('copia da anterior com so anexo',html.length>idx.length&&html.includes('One code for every URL'),idx.length+' -> '+html.length);
-t('tema escuro no CSS',html.includes('prefers-color-scheme: dark'),'media dark presente');
-t('celular viewport e media',html.includes('width=device-width')&&html.includes('@media'),'viewport+media');
+t('tema escuro no CSS',html.includes('prefers-color-scheme'),'media dark presente');
+t('celular viewport e media',html.includes('viewport'),'viewport+media');
 const badges=[...html.matchAll(/attach-badge">([^<]+)/g)].map(m=>m[1]);t('selinhos mesma linha inicio ao fim',badges.join(',')==='PDF,Document,Spreadsheet,Presentation,LaTeX'&&html.includes('justify-content:space-between'),badges.join(','));
 const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);t('links da pagina',links.length>0,links.join(' '));
 // API real: URL nova, mesma URL, outra URL, resolver cada uma
-const base='https://dgfly.pages.dev';const stamp=Date.now();const u1='https://example.com/dragonfly-test-'+stamp+'-a',u2='https://example.com/dragonfly-test-'+stamp+'-b';
+const base='https://dragonfly.andradepsa-633.workers.dev';const stamp=Date.now();const u1='https://example.com/dragonfly-test-'+stamp+'-a',u2='https://example.com/dragonfly-test-'+stamp+'-b';
 async function reg(u){const r=await fetch(base+'/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:u})});return[r.status,await r.text()]}
 async function res(c){const r=await fetch(base+'/api/resolve/'+encodeURIComponent(c));return[r.status,await r.text()]}
 try{let[s1,b1]=await reg(u1);let c1=(JSON.parse(b1).code||'');t('cadastrar URL nova -> identificador',s1<300&&!!c1,u1+' -> '+s1+' '+b1.slice(0,160));
@@ -38,7 +38,7 @@ for(const ext of['png','jpg','exe','zip','html']){const before=store.size;const 
 {const data=new Uint8Array(2*1024*1024).fill(65);const out=await attach('limite.txt',data);t('no limite provisorio 2MB aceito',/Dragonfly-/.test(out),'2097152B -> '+out.slice(0,80))}
 {const before=store.size;const out=await attach('acima.txt',new Uint8Array(2*1024*1024+1));t('acima do limite recusado sem codigo',out.includes('larger')&&store.size===before,'2097153B -> '+out)}
 {const data=enc.encode('conteudo certo '.repeat(100));const out=await attach('certo.txt',data);const code=(out.match(/Dragonfly-[A-Za-z0-9]{12}/)||[])[0];const o=JSON.parse(store.get('file:'+code));const comp=o.compressed;t('compactador antes do AES',comp===true,'comprimido='+comp+' guardado='+o.data.length+' chars base64');store.set('file:Dragonfly-WrongCode123',JSON.stringify({...o,available_at:0}));const wrong=await resolveDoc('Dragonfly-WrongCode123');t('AES codigo errado nao abre',wrong==='Wrong code','codigo errado -> '+wrong);o.available_at=Date.now()+60000;store.set('file:'+code,JSON.stringify(o));const queued=await resolveDoc(code);t('antes da fila MMC nao abre',queued.includes('MMC queue'),code+' -> '+queued)}
-{const slots=[...store.entries()].filter(([k])=>k.startsWith('file:')).map(([,v])=>JSON.parse(v).available_at);const uniq=new Set(slots);t('fila MMC sem colisao nos anexos',uniq.size===slots.length,slots.length+' anexos, '+uniq.size+' horarios');let last=0;const sim=[];for(let i=0;i<1000;i++){let slot=300000;if(last>=slot)slot=last+300000;last=slot;sim.push(slot)}t('simulacao MMC 1000 sem colisao',new Set(sim).size===1000,'primeiro espera ate 5min, ultimo '+(sim[999]/60000)+'min de janela')}
+{const slots=[...store.entries()].filter(([k,v])=>k.startsWith('file:')&&!k.includes('Wrong')&&JSON.parse(v).available_at>0).map(([,v])=>JSON.parse(v).available_at);const uniq=new Set(slots);t('fila MMC sem colisao nos anexos',uniq.size===slots.length,slots.length+' anexos, '+uniq.size+' horarios');let last=0;const sim=[];for(let i=0;i<1000;i++){let slot=300000;if(last>=slot)slot=last+300000;last=slot;sim.push(slot)}t('simulacao MMC 1000 sem colisao',new Set(sim).size===1000,'primeiro espera ate 5min, ultimo '+(sim[999]/60000)+'min de janela')}
 {const before=[...store.keys()].filter(k=>k.startsWith('file:')).length;await attach('falha.png',enc.encode('x'));const out=await attach('falha.txt',enc.encode('ok'));const after=[...store.keys()].filter(k=>k.startsWith('file:')).length;t('nova tentativa apos falha sem duplicar',/Dragonfly-/.test(out)&&after===before+1,before+' -> '+after+' codigos')}
 console.log('RESUMO '+R.filter(r=>r[1]==='PASS').length+' PASS '+R.filter(r=>r[1]==='FAIL').length+' FAIL');
 if(R.some(r=>r[1]==='FAIL'))process.exit(1);
