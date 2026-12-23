@@ -25,7 +25,7 @@ def get(url):
         return r.read()
 def collect(root):
     files = {}
-    for folder in ("articles-index", "data"):
+    for folder in ("articles-index",):  # identificadores completos; data/ e conteudo por artigo
         for it in json.loads(get(API + folder)):
             if it.get("type") == "file":
                 files[f"papers/{folder}/{it['name']}"] = get(RAW + folder + "/" + it["name"])
