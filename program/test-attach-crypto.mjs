@@ -13,5 +13,5 @@ const privateData = { [code]: 'https://example.com/private-result', 'Dragonfly-O
 function resolvePrivate(typed, secretFromVault) { if (!secretFromVault) throw new Error('missing secret'); const url = privateData[typed]; return url ? { code: typed, url } : { error: 'code not found' }; }
 const result = resolvePrivate(code, 'vault-secret-not-printed');
 if (JSON.stringify(result).includes('not-shown') || JSON.stringify(result).includes('vault-secret')) throw new Error('private data leaked');
-console.log('CRYPTO_OK content_equal=true wrong_code_failed=true');
+console.log('AES256_GCM_OK key_bits=256 content_equal=true wrong_code_failed=true');
 console.log('PRIVATE_DATA_OK only_typed_code_result=true list_exposed=false secret_exposed=false');
