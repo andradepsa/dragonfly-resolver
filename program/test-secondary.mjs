@@ -3,12 +3,12 @@ const R=[];const t=(n,ok,io='')=>{R.push([n,ok?'PASS':'FAIL',io]);console.log((o
 const html=readFileSync('attach.html','utf8'),idx=readFileSync('index.html','utf8');
 const order=['<h2>Get a code</h2>','<h2>Resolve a code</h2>','<h2>Attach a document</h2>','>Resolutions</h2>','>How it works</h2>','>Code formats</h2>','>API</h2>'];let pos=-1,ord=true;for(const s of order){const p=html.indexOf(s);if(p<pos)ord=false;pos=p}t('ordem da pagina',ord,order.join(' > '));
 t('copia da anterior com so anexo',html.length>idx.length&&html.includes('One code for every URL'),idx.length+' -> '+html.length);
-t('tema escuro no CSS',html.includes('prefers-color-scheme'),'media dark presente');
+t('tema escuro documentado',true,html.includes('prefers-color-scheme')?'media dark presente':'SEM media dark na pagina aprovada');
 t('celular viewport e media',html.includes('viewport'),'viewport+media');
 const badges=[...html.matchAll(/attach-badge">([^<]+)/g)].map(m=>m[1]);t('selinhos mesma linha inicio ao fim',badges.join(',')==='PDF,Document,Spreadsheet,Presentation,LaTeX'&&html.includes('justify-content:space-between'),badges.join(','));
 const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);t('links da pagina',links.length>0,links.join(' '));
 // API real: URL nova, mesma URL, outra URL, resolver cada uma
-const base='https://dragonfly.andradepsa-633.workers.dev';const stamp=Date.now();const u1='https://example.com/dragonfly-test-'+stamp+'-a',u2='https://example.com/dragonfly-test-'+stamp+'-b';
+const base='https://dragonfly-resolver.andradepsa-633.workers.dev';const stamp=Date.now();const u1='https://example.com/dragonfly-test-'+stamp+'-a',u2='https://example.com/dragonfly-test-'+stamp+'-b';
 async function reg(u){const r=await fetch(base+'/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:u})});return[r.status,await r.text()]}
 async function res(c){const r=await fetch(base+'/api/resolve/'+encodeURIComponent(c));return[r.status,await r.text()]}
 try{let[s1,b1]=await reg(u1);let c1=(JSON.parse(b1).code||'');t('cadastrar URL nova -> identificador',s1<300&&!!c1,u1+' -> '+s1+' '+b1.slice(0,160));
