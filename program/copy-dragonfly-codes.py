@@ -17,10 +17,16 @@ _spec = importlib.util.spec_from_file_location("sync_data", HERE / "sync-data.py
 sync = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(sync)
 INDEX = "https://raw.githubusercontent.com/andradepsa/dragonfly/main/articles-index/{:04d}.json"
 SITEMAP = "https://www.matematico10.com.br/sitemap.xml"
-ALFABETO = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-RE_ATIVIDADE = re.compile(r"/atividades/.+/[^/]+\.html$")
+# Igual a central_codes.py (sentinela, nao alterado):
+ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+BASE_CENTRAL = "https://www.matematico10.com.br/projetos/B/"
+def eh_atividade(url):
+    if not url.startswith(BASE_CENTRAL):
+        return False
+    resto = url[len(BASE_CENTRAL):].strip("/")
+    return "/" not in resto and (resto.startswith("trilha-") or resto.endswith("-no-enem"))
 def _get(url, opener):
-    req = urllib.request.Request(url, headers={"User-Agent": "copy-dragonfly-codes"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 copy-dragonfly-codes"})
     with opener(req, timeout=60) as r:
         return r.read()
 def papers(limit=0, opener=urllib.request.urlopen):
@@ -47,16 +53,17 @@ def papers(limit=0, opener=urllib.request.urlopen):
         n += 1
     return pairs
 def codigo_central(url):
+    # Igual a central_codes.py: sha256, primeiros 8 bytes, base62, 12 chars.
     h = hashlib.sha256(url.encode()).digest()
-    num = int.from_bytes(h[:9], "big"); s = ""
+    num = int.from_bytes(h[:8], "big"); s = ""
     for _ in range(12):
         num, r = divmod(num, 62); s = ALFABETO[r] + s
     return "Dragonfly-" + s
 def central(limit=0, opener=urllib.request.urlopen):
     xml = _get(SITEMAP, opener).decode("utf-8", "replace"); pairs = {}
-    for url in re.findall(r"<loc>([^<]+)</loc>", xml):
+    for url in sorted(set(re.findall(r"<loc>([^<]+)</loc>", xml))):
         url = url.strip()
-        if not RE_ATIVIDADE.search(url):
+        if not eh_atividade(url):
             continue
         code = codigo_central(url)
         if code in pairs and pairs[code] != url:
@@ -79,6 +86,8 @@ def main():
     pairs = {}
     for name, got in src.items():
         print(f"FONTE {name}: {len(got)} codigo(s)")
+        if not got:
+            raise SystemExit(f"ERRO fonte {name} vazia; nada gravado")
         for code, url in got.items():
             print(f"  ENTRADA {name} {code} -> {url}")
             if code in pairs and pairs[code] != url:
