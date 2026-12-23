@@ -37,3 +37,8 @@ No login required. The same URL always gets the same code.
 - `POST /api/register` — register a URL and get its code.
 - `GET /api/resolve/Dragonfly-<12>` — search a code and get its URL.
 - `/r/Dragonfly-<12>` — open the URL for a code.
+
+
+## Secondary attach test status
+
+Updated 2026-12-23 04:35 America/Sao_Paulo. Secondary test page: https://andradepsa.github.io/dragonfly-resolver/attach.html . It is built from the whole approved page, with only the attach card, scoped CSS and attach script inserted. End to end test run 2: 24 PASS, 2 FAIL. The failures were the missing dark media query in the approved page and the API test base. The API base was fixed and run 3 was requested. Empty attach files are refused. The main page was not changed.
