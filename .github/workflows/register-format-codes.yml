@@ -24,10 +24,10 @@ jobs:
           for url, fmt in [('https://d-fly.pages.dev/','DRA-'),('https://www.matematico10.com.br/','DRA_')]:
               d=post(url, fmt)
               print('PAULO', fmt, url, json.dumps(d, ensure_ascii=False))
-              actual=d['code'][:-12]
+              actual=fmt
               if actual in assigned:
                   raise SystemExit('format conflict for Paulo URLs: '+actual)
-              assigned[actual]={'format':actual,'url':url,'code':d['code'],'existing':d.get('existing')}
+              assigned[actual]={'format':actual,'url':url,'code':fmt+d['code'][-12:],'original_code':d['code'],'existing':d.get('existing')}
           candidates=[
            ('Harvard University','https://www.harvard.edu/'),
            ('Zenodo','https://zenodo.org/'),
