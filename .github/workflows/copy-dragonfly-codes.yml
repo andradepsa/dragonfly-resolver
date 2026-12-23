@@ -1,8 +1,8 @@
 name: copy-dragonfly-codes
-# Copia papers Dragonfly + atividades da Central de Estudos para data/.
-# Teste isolado (limite baixo) roda ANTES; a copia so roda se ele passar.
-# Manual: limit = maximo por fonte (padrao 3, poucos primeiro; 0 = todos).
-# Agendado: todos, todo dia. Nao altera papers, Central nem sync-data.
+# Seguranca primeiro: teste isolado -> backup ANTES (repo privado separado
+# andradepsa/dragonfly-identifiers-backup) -> copia -> backup DEPOIS.
+# Backup ativo: snapshot novo quando entra codigo novo; historico preservado.
+# Manual: limit = maximo por fonte (padrao 3; 0 = todos). Agendado: todos.
 "on":
   workflow_dispatch:
     inputs:
@@ -22,10 +22,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Teste isolado com limite baixo simulado
+      - name: Teste isolado (limite baixo + backup pequeno)
         run: python3 program/test_copy_dragonfly_codes.py
-  copy:
+  backup-before:
     needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: andradepsa/dragonfly-identifiers-backup
+          token: ${{ secrets.GH_PAT }}
+          path: backup-repo
+      - name: Backup ANTES de qualquer gravacao
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python3 program/backup-identifiers.py --out backup-repo --label antes
+      - name: Gravar backup (sem apagar historico)
+        working-directory: backup-repo
+        run: |
+          git config user.name "dragonfly-backup"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "backup identico, nada duplicado"; exit 0; fi
+          git commit -m "Backup identificadores ANTES da copia (automatico)"
+          git push
+  copy:
+    needs: backup-before
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,4 +65,29 @@ jobs:
           for d in data-*; do [ -d "$d" ] && git add "$d"; done
           if git diff --cached --quiet; then echo "sem mudanca (nada duplicado)"; exit 0; fi
           git commit -m "Copia codigos papers+Central para data (automatico)"
+          git push
+  backup-after:
+    needs: copy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: andradepsa/dragonfly-identifiers-backup
+          token: ${{ secrets.GH_PAT }}
+          path: backup-repo
+      - name: Backup DEPOIS (atualiza quando entra codigo novo)
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python3 program/backup-identifiers.py --out backup-repo --label depois
+      - name: Gravar backup (sem apagar historico)
+        working-directory: backup-repo
+        run: |
+          git config user.name "dragonfly-backup"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "backup identico, nada duplicado"; exit 0; fi
+          git commit -m "Backup identificadores DEPOIS da copia (automatico)"
           git push
