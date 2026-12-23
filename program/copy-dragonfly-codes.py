@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Copia, sem trocar codigo, so codigo+URL para a pasta data/ do dgfly.
+Fontes (somente leitura): papers Dragonfly (articles-index do repo
+andradepsa/dragonfly, que agrega d-fly e disciplinas) e atividades da
+Central de Estudos (sitemap de matematico10.com.br, mesmo filtro e mesmo
+codigo deterministico de program/central_codes.py, nao alterado).
+Destino: reutiliza merge() de program/sync-data.py (nao alterado): nao
+duplica, nao sobrescreve conflito, reconhece pasta cheia e cria/reconhece
+a proxima pasta de 1 GB, inclusive repositorio filho.
+Uso: python3 program/copy-dragonfly-codes.py [--limit N] [--root PASTA]
+--limit N = no maximo N codigos de CADA fonte (0 = todos)."""
+import argparse, hashlib, importlib.util, json, os, re, sys
+import urllib.error, urllib.request
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("sync_data", HERE / "sync-data.py")
+sync = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(sync)
+INDEX = "https://raw.githubusercontent.com/andradepsa/dragonfly/main/articles-index/{:04d}.json"
+SITEMAP = "https://www.matematico10.com.br/sitemap.xml"
+ALFABETO = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+RE_ATIVIDADE = re.compile(r"/atividades/.+/[^/]+\.html$")
+def _get(url, opener):
+    req = urllib.request.Request(url, headers={"User-Agent": "copy-dragonfly-codes"})
+    with opener(req, timeout=60) as r:
+        return r.read()
+def papers(limit=0, opener=urllib.request.urlopen):
+    pairs, n = {}, 1
+    while True:
+        try:
+            items = json.loads(_get(INDEX.format(n), opener))
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and n > 1:
+                break
+            raise
+        for it in items:
+            code, slug = str(it.get("code") or ""), str(it.get("slug") or "")
+            base = str(it.get("base") or "https://d-fly.pages.dev").rstrip("/")
+            if not code or not slug:
+                continue
+            full = code if code.startswith("Dragonfly-") else "Dragonfly-" + code
+            url = f"{base}/articles/{slug}/"
+            if full in pairs and pairs[full] != url:
+                raise SystemExit(f"CONFLITO na fonte papers: {full}")
+            pairs[full] = url
+            if limit and len(pairs) >= limit:
+                return pairs
+        n += 1
+    return pairs
+def codigo_central(url):
+    h = hashlib.sha256(url.encode()).digest()
+    num = int.from_bytes(h[:9], "big"); s = ""
+    for _ in range(12):
+        num, r = divmod(num, 62); s = ALFABETO[r] + s
+    return "Dragonfly-" + s
+def central(limit=0, opener=urllib.request.urlopen):
+    xml = _get(SITEMAP, opener).decode("utf-8", "replace"); pairs = {}
+    for url in re.findall(r"<loc>([^<]+)</loc>", xml):
+        url = url.strip()
+        if not RE_ATIVIDADE.search(url):
+            continue
+        code = codigo_central(url)
+        if code in pairs and pairs[code] != url:
+            raise SystemExit(f"CONFLITO na fonte Central: {code}")
+        pairs[code] = url
+        if limit and len(pairs) >= limit:
+            break
+    return pairs
+def copy(root, pairs, limit_bytes=None, token=""):
+    kwargs = {"token": token} if token else {}
+    if limit_bytes:
+        kwargs["limit"] = limit_bytes
+    return sync.merge(Path(root), dict(pairs), **kwargs)
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--root", default=str(HERE.parent))
+    a = ap.parse_args()
+    src = {"papers": papers(a.limit), "central": central(a.limit)}
+    pairs = {}
+    for name, got in src.items():
+        print(f"FONTE {name}: {len(got)} codigo(s)")
+        for code, url in got.items():
+            print(f"  ENTRADA {name} {code} -> {url}")
+            if code in pairs and pairs[code] != url:
+                raise SystemExit(f"CONFLITO entre fontes: {code}")
+            pairs[code] = url
+    before = sync.load_all(Path(a.root))
+    added, folders, pending = copy(a.root, pairs, token=os.environ.get("GH_PAT", ""))
+    after = sync.load_all(Path(a.root))
+    for code, url in pairs.items():
+        state = "novo" if code not in before else "ja existia (sem duplicar)"
+        ok = after.get(code) == url
+        print(f"  SAIDA {code} -> {after.get(code)} [{state}; confere={ok}]")
+        if not ok:
+            raise SystemExit(f"FALHA ao gravar {code}")
+    print(f"RESUMO entradas={len(pairs)} adicionados={added} pastas_criadas={folders} repos_filhos_pendentes={pending} total_data={len(after)}")
+    return 0
+if __name__ == "__main__":
+    sys.exit(main())
