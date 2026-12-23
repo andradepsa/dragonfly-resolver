@@ -76,7 +76,10 @@ jobs:
               item['resolved_url']=r.get('url')
               item['ok']=(r.get('url')==item['url'])
               results.append(item)
-          import base64; doc=b'Dragonfly attach test 2026-12-23. Conteudo igual na abertura.'; req=urllib.request.Request(API+'/api/attach', data=json.dumps({'name':'dragonfly-attach-test.txt','type':'text/plain','data':base64.b64encode(doc).decode()}).encode(), headers={'Content-Type':'application/json','User-Agent':'dragonfly-resolver-sync'}); att=json.loads(urllib.request.urlopen(req, timeout=30).read()); res=resolve(att['code']); got=urllib.request.urlopen(urllib.request.Request(res['url'], headers={'User-Agent':'dragonfly-resolver-sync'}), timeout=30).read(); print('ATTACH_JSON='+json.dumps({'code':att['code'],'url':att['url'],'resolved_url':res.get('url'),'content_equal':got==doc,'content':got.decode()}, ensure_ascii=False)); print('RESULT_JSON='+json.dumps(results, ensure_ascii=False))
+          import base64; doc=b'Dragonfly attach test 2026-12-23. Conteudo igual na abertura.'; req=urllib.request.Request(API+'/api/attach', data=json.dumps({'name':'dragonfly-attach-test.txt','type':'text/plain','data':base64.b64encode(doc).decode()}).encode(), headers={'Content-Type':'application/json','User-Agent':'dragonfly-resolver-sync'}); att=json.loads(urllib.request.urlopen(req, timeout=30).read()); res=resolve(att['code']); import time; got=b''; deadline=time.time()+360; print('ATTACH_QUEUED='+json.dumps(att, ensure_ascii=False)); exec("while time.time()<deadline:
+ r=urllib.request.urlopen(urllib.request.Request(res['url'], headers={'User-Agent':'dragonfly-resolver-sync'}), timeout=30); got=r.read()
+ if r.status!=202: break
+ time.sleep(15)"); print('ATTACH_JSON='+json.dumps({'code':att['code'],'url':att['url'],'resolved_url':res.get('url'),'content_equal':got==doc,'content':got.decode()}, ensure_ascii=False)); print('RESULT_JSON='+json.dumps(results, ensure_ascii=False))
           try:
               with urllib.request.urlopen(urllib.request.Request('https://dgfly.pages.dev/', headers={'User-Agent':'dragonfly-resolver-sync'}), timeout=30) as resp:
                   html=resp.read().decode('utf-8','replace')
