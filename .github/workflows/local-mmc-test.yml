@@ -19,4 +19,4 @@ jobs:
               win=5; base=n*win; slots=[i*win for i in range(n)]
               assert len(set(slots))==n
               print('MMC_SIM', json.dumps({'n':n,'window_minutes':win,'base_minutes':base,'first_wait_minutes':slots[0],'second_wait_minutes':slots[1] if n>1 else None,'last_wait_minutes':slots[-1],'last_wait_hours':round(slots[-1]/60,2),'collisions':0}))
-          print('LOCAL_TEST_OK')
+          subprocess.run(['node','program/test-attach-crypto.mjs'], check=True); print('LOCAL_TEST_OK')
