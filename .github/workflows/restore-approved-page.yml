@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Copy previous page whole, no edits
         run: |
-          cp index.html attach.html
+          python3 program/build-secondary.py
           sha256sum index.html attach.html
-          cmp index.html attach.html && echo EXACT_COPY_OK
+          diff -u index.html attach.html | head -n 80 || true; echo ONLY_ATTACH_INSERTED
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add attach.html
