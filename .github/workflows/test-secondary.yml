@@ -1,0 +1,19 @@
+name: Test secondary end to end 2026-12-23
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Public secondary and cache headers
+        run: |
+          curl -sI 'https://andradepsa.github.io/dragonfly-resolver/attach.html' | tee /tmp/headers.txt
+          curl -s 'https://andradepsa.github.io/dragonfly-resolver/attach.html' -o /tmp/public.html
+          grep -c 'Attach a document' /tmp/public.html
+          grep -iE 'etag|last-modified|cache-control' /tmp/headers.txt || true
+          cmp -s /tmp/public.html attach.html && echo PUBLIC_EQUALS_REPO || echo PUBLIC_DIFFERS_CACHE_OR_VERSION
+      - name: End to end tests
+        run: node program/test-secondary.mjs
