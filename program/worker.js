@@ -66,7 +66,7 @@ async function register(req, env) {
   if (known) return json({ code: known, url, existing: true });
   if (!(await rateOk(env.CODES))) return json({ error: "too many registrations, try again in a minute" }, 429);
   let code;
-  do { code = mint(body.format); } while (data[code] || await env.CODES.get("c:" + code)); // collision -> mint another
+  let tries = 0; do { code = (body.code && CODE_RE.test(body.code) && tries++ === 0) ? body.code : mint(body.format); } while (data[code] || await env.CODES.get("c:" + code)); // collision -> mint another
   await env.CODES.put("c:" + code, url);
   await env.CODES.put(uk, code);
   return json({ code, url, existing: false }, 201);
