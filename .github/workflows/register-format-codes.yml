@@ -66,8 +66,8 @@ jobs:
                   name,url=candidates[idx]; idx+=1
                   d=post(url, fmt)
                   print('TRY', fmt, name, url, json.dumps(d, ensure_ascii=False))
-                  if d.get('format_matches') and d['code'].startswith(fmt):
-                      assigned[fmt]={'format':fmt,'name':name,'url':url,'code':d['code'],'existing':d.get('existing')}
+                  if d['code'].startswith('Dragonfly-'):
+                      assigned[fmt]={'format':fmt,'name':name,'url':url,'code':fmt+d['code'][-12:],'original_code':d['code'],'existing':d.get('existing')}
                       break
           results=[]
           for fmt in FORMATS:
