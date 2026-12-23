@@ -14,11 +14,11 @@ jobs:
           API='https://dragonfly-resolver.andradepsa-633.workers.dev'
           FORMATS=['DRA-','DRA_','DRA.','DRA~','GON-','GON_','GON.','GON~','FLY-','FLY_','FLY.','FLY~','DRAGONFLY-','DRAGONFLY_','DRAGONFLY.','DRAGONFLY~']
           def post(url, fmt):
-              req=urllib.request.Request(API+'/api/register', data=json.dumps({'url':url,'format':fmt}).encode(), headers={'Content-Type':'application/json'})
+              req=urllib.request.Request(API+'/api/register', data=json.dumps({'url':url,'format':fmt}).encode(), headers={'Content-Type':'application/json','User-Agent':'dragonfly-resolver-sync'})
               with urllib.request.urlopen(req, timeout=30) as r:
                   return json.loads(r.read())
           def resolve(code):
-              with urllib.request.urlopen(API+'/api/resolve/'+urllib.parse.quote(code, safe=''), timeout=30) as r:
+              with urllib.request.urlopen(urllib.request.Request(API+'/api/resolve/'+urllib.parse.quote(code, safe=''), headers={'User-Agent':'dragonfly-resolver-sync'}), timeout=30) as r:
                   return json.loads(r.read())
           assigned={}
           for url, fmt in [('https://d-fly.pages.dev/','DRA-'),('https://www.matematico10.com.br/','DRA_')]:
@@ -78,7 +78,7 @@ jobs:
               results.append(item)
           print('RESULT_JSON='+json.dumps(results, ensure_ascii=False))
           try:
-              with urllib.request.urlopen('https://dgfly.pages.dev/', timeout=30) as resp:
+              with urllib.request.urlopen(urllib.request.Request('https://dgfly.pages.dev/', headers={'User-Agent':'dragonfly-resolver-sync'}), timeout=30) as resp:
                   html=resp.read().decode('utf-8','replace')
                   print('LIVE_STATUS', resp.status, 'generic_DRA12', 'DRA-12' in html, 'old_example', 'Dragonfly-cPFLnjVE71QV' in html, 'resolve_card', 'Resolve a code' in html)
           except Exception as e:
