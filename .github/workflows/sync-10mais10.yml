@@ -1,0 +1,20 @@
+name: Sync 10 mais 10 dgfly
+# 10 paginas de consulta + 10 de gerar atras do dgfly, MMC na pagina principal.
+# Versao 2026-12-25 18:32 America/Sao_Paulo. Quem fez: andradepsageral2@gmail.com
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: sync-10mais10
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Atualiza as 20 paginas
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python3 program/sync-10mais10.py
