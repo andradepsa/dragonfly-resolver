@@ -56,3 +56,17 @@ Correcao gratis e sem apagar codigo nem mudar interface/URL/codigos existentes:
 AVISO PARA AS OUTRAS FRENTES (resolver uma por vez; esta foi so o gerador/resolvedor): Central de Estudos e o gerador de papers usam a mesma conta Cloudflare e vao bater no mesmo limite 1027/429. Aplicar o mesmo padrao la: ler arquivo pronto/estatico com cache, sem chamar programa (Worker/Pages Function) a cada leitura. Programa so para escrita rara.
 
 Manutencao: ao criar `data/codes-0015.json` etc., acrescentar o arquivo em `data/index.json`; atualizar `data/stats.json` a partir do total do Worker quando ele estiver no ar (sync de 5 min ja chama o Worker uma vez).
+
+## dgfly 10 consulta + 10 gerar no GitHub, MMC atras do endereco Cloudflare - 2026-12-25 18:32 America/Sao_Paulo
+
+Quem fez: andradepsageral2@gmail.com, ordem de Paulo 2026-12-25 18:32.
+
+- Endereco que a pessoa usa continua um so: https://dgfly.pages.dev/ (so o endereco e da Cloudflare; visual igual, nada mudou na tela).
+- Atras dele, 10 paginas GitHub de consulta e 10 de gerar: consulta em https://andradepsa.github.io/dgfly-consulta-01/ ate -10/, gerar em https://andradepsa.github.io/dgfly-consulta-01/gera/ ate -10/gera/. GitHub barrou criar 20 repos de uma vez (too many repositories, too quickly), entao consulta e gera dividem os mesmos 10 sites; sao 20 paginas em 10 sites, cada site com seu limite de trafego do GitHub Pages.
+- MMC sem espera: a pagina principal escolhe a pagina menos usada (consulta e gerar separados) e chama direto, sem fila e sem espera.
+- Consulta nao chama programa: cada pagina de consulta guarda copia completa dos codigos partida em arquivos pequenos por primeira letra do sufixo; consultar baixa so o arquivinho daquele codigo. Codigos da Central de Estudos e dos papers Dragonfly entram na mesma copia.
+- Gerar: pagina de gerar guarda copia por URL partida por hash; URL conhecida devolve o mesmo codigo sem chamar programa. URL nova grava de verdade pelo Worker existente (1 chamada so para URL nova, para gravar; pagina estatica sozinha nao grava). Mesma URL, mesmo codigo; codigo existente nao muda.
+- Se a copia escolhida atrasar, a pagina principal cai para a leitura central data/ do repo dragonfly-resolver, e depois para o Worker. Nada quebra se uma copia atrasar.
+- Atualizacao das copias: program/sync-10mais10.py no repo andradepsa/dragonfly-resolver, workflow sync-10mais10.yml de hora em hora e manual; le data/codes-*.json e copia para os 10 sites.
+- Prova 2026-12-25: preview antes de producao em https://andradepsa.github.io/dgfly-consulta-01/preview-10mais10.html; MMC 20 escolhas dividiu 2 em cada pagina; codigo de paper Dragonfly-2UXJwQrl2jSw e codigo Central Dragonfly-E2dO6K51YKCM resolvidos nas paginas de consulta; URL conhecida devolveu o mesmo codigo na pagina de gerar; as 20 paginas responderam 200; URL nova de teste gravou codigo Dragonfly-cv5MvSHpV5nB, mesma URL devolveu o mesmo codigo, resolveu, e depois da sincronizacao o codigo novo apareceu nas 10 paginas de consulta (total 30.487 codigos). Pagina principal no ar com MMC em dgfly.pages.dev e no GitHub Pages do resolver, commit e5e1dfb. Sem login Cloudflare: a subida no repo publicou sozinha no endereco dgfly.
+- Nao mexido: home fly, PORTO SEGURO, padrao do paper, codigos existentes.
