@@ -10,7 +10,7 @@ the API when GITHUB_TOKEN is present; without a token only the local
 folder is created and the pending repository is reported, never faked.
 Never deletes an existing code; a code pointing elsewhere fails.
 """
-import json, os, re, sys, time, urllib.error, urllib.request
+import datetime, json, os, re, sys, time, urllib.error, urllib.request
 
 CODE = re.compile(r"^(?:Dragonfly-|(?:DRA|GON|FLY|DRAGONFLY)[-_.~])[A-Za-z0-9]{12}$")
 LIMIT = int(os.environ.get("DATA_LIMIT_BYTES", 1_000_000_000))  # 1 GB
@@ -119,6 +119,57 @@ def ensure_github_repo(n, token=None, opener=urllib.request.urlopen,
         sleeper(pause); wait = min(wait * 2, 60)
 
 
+OLD_ARTICLE = re.compile(r"^https://d-fly\.pages\.dev/articles/([^/]+)/$")
+
+
+def _is_url_migration(old, new):
+    """Same paper, new home: d-fly.pages.dev/articles/<slug>/ ->
+    andradepsa.github.io/dragonfly-<disciplina>/articles/<slug>/.
+    Only this exact move may rewrite an existing code's URL; the code
+    itself never changes. Any other conflict still fails."""
+    m = OLD_ARTICLE.match(str(old))
+    return bool(m) and bool(re.fullmatch(
+        r"https://andradepsa\.github\.io/dragonfly-[a-z-]+/articles/"
+        + re.escape(m.group(1)) + r"/", str(new)))
+
+
+def write_index_stats(root):
+    """Regenerate data/index.json + data/stats.json from the codes-*.json
+    actually on disk (TOP 8). The page reads only the files listed in
+    index.json and shows stats.json total, so every merge must refresh
+    both, even when no new code was added. Writes only on real change
+    (file list or total), so unchanged runs produce no commit."""
+    files, codes = [], set()
+    for _, d in data_dirs(root):
+        for name in sorted(os.listdir(d)):
+            if re.fullmatch(r"codes-\d{4}\.json", name):
+                files.append(os.path.relpath(os.path.join(d, name), root)
+                             .replace(os.sep, "/"))
+                with open(os.path.join(d, name)) as f:
+                    codes.update(json.load(f))
+    data = os.path.join(root, "data")
+    os.makedirs(data, exist_ok=True)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
+    for fname, payload, key in (
+            ("index.json", {"files": files, "updated": now}, "files"),
+            ("stats.json", {"total": len(codes), "updated": now,
+                            "source": "data/codes-*.json (sync-data/copy)"},
+             "total")):
+        path = os.path.join(data, fname)
+        try:
+            with open(path) as f:
+                old = json.load(f)
+        except Exception:
+            old = {}
+        if old.get(key) != payload[key]:
+            with open(path, "w") as f:
+                json.dump(payload, f, separators=(",", ":"))
+                f.write("\n")
+    return len(codes)
+
+
+
 def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen,
           sleeper=time.sleep):
     """Write new codes into the data folders, rolling over at the limit.
@@ -127,11 +178,33 @@ def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen
         if not CODE.match(code) or not str(target).startswith("https://"):
             sys.exit(f"bad entry in export: {code!r}")
     current = load_all(root)
+    migrate = {}
     for code, target in exported.items():
         if code in current and current[code] != target:
-            sys.exit(f"conflict: {code} already points elsewhere; not writing")
+            if _is_url_migration(current[code], target):
+                migrate[code] = target
+            else:
+                sys.exit(f"conflict: {code} already points elsewhere; not writing")
+    if migrate:  # rewrite in place, same code, same file, only the URL
+        for _, d in data_dirs(root):
+            for name in sorted(os.listdir(d)):
+                if not re.fullmatch(r"codes-\d{4}\.json", name):
+                    continue
+                path = os.path.join(d, name)
+                with open(path) as f:
+                    entries = json.load(f)
+                changed = {c: migrate[c] for c in entries if c in migrate}
+                if changed:
+                    entries.update(changed)
+                    with open(path, "w") as f:
+                        json.dump(entries, f, sort_keys=True,
+                                  separators=(",", ":"))
+                        f.write("\n")
+        print(f"migrated {len(migrate)} URL(s) d-fly -> github.io "
+              f"(codes unchanged)")
     new = {c: u for c, u in exported.items() if c not in current}
     if not new:
+        write_index_stats(root)
         return 0, [], []
 
     dirs = data_dirs(root)
@@ -165,6 +238,7 @@ def merge(root, exported, limit=LIMIT, token=None, opener=urllib.request.urlopen
         chunk[code] = url
         size += entry
     flush()
+    write_index_stats(root)
     return len(new), created, pending
 
 

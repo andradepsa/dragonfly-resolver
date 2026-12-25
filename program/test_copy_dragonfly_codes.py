@@ -14,10 +14,15 @@ bak = load("backup_ids", "backup-identifiers.py")
 def fake(payload):
     return lambda req, timeout=60: io.BytesIO(payload)
 p = mod.papers(2, opener=fake(json.dumps([
-    {"code": "j4Ce32soxrpe", "slug": "gaze-x", "base": "https://d-fly.pages.dev"},
-    {"code": "RmaciUFmkAHg", "slug": "signed-y", "base": "https://d-fly.pages.dev"}]).encode()))
-assert p == {"Dragonfly-j4Ce32soxrpe": "https://d-fly.pages.dev/articles/gaze-x/",
-             "Dragonfly-RmaciUFmkAHg": "https://d-fly.pages.dev/articles/signed-y/"}, p
+    {"code": "j4Ce32soxrpe", "slug": "gaze-x", "discipline": "Game",
+     "base": "https://d-fly.pages.dev"},
+    {"code": "RmaciUFmkAHg", "slug": "signed-y", "discipline": "Mathematics",
+     "base": "https://d-fly.pages.dev"}]).encode()))
+# URL nova no GitHub por disciplina; base velha d-fly nao e copiada.
+assert p == {"Dragonfly-j4Ce32soxrpe":
+             "https://andradepsa.github.io/dragonfly-game/articles/gaze-x/",
+             "Dragonfly-RmaciUFmkAHg":
+             "https://andradepsa.github.io/dragonfly-mathematics/articles/signed-y/"}, p
 xml = ("<urlset><loc>https://www.matematico10.com.br/projetos/B/trilha-teste</loc>"
        "<loc>https://www.matematico10.com.br/sobre.html</loc></urlset>").encode()
 c = mod.central(5, opener=fake(xml))
@@ -43,6 +48,25 @@ with tempfile.TemporaryDirectory() as td:
     added2, _, _ = mod.copy(root, pairs, limit_bytes=200)
     assert added2 == 0 and mod.sync.load_all(root) == got
     print("OK nao duplica (segunda copia added=0)")
+    # TOP 8: index.json lista TODOS os codes-*.json e stats.json total real,
+    # mesmo em copia sem codigo novo.
+    idx = json.loads((data / "index.json").read_text())
+    on_disk = sorted(str(f.relative_to(root)) for f in root.glob("data*/codes-*.json"))
+    assert sorted(idx["files"]) == on_disk, (idx, on_disk)
+    stats = json.loads((data / "stats.json").read_text())
+    assert stats["total"] == len(got) == 4, stats
+    print(f"OK index/stats: files={idx['files']} total={stats['total']}")
+    # Migracao segura: mesmo codigo, URL velha d-fly -> nova github.io,
+    # mesmo slug; codigo nao muda e nao duplica.
+    legacy = {"Dragonfly-BBBBBBBBBBBB": "https://d-fly.pages.dev/articles/velho-x/"}
+    mod.copy(root, legacy, limit_bytes=10**9)
+    moved = {"Dragonfly-BBBBBBBBBBBB":
+             "https://andradepsa.github.io/dragonfly-game/articles/velho-x/"}
+    added3, _, _ = mod.copy(root, moved, limit_bytes=10**9)
+    assert added3 == 0
+    assert mod.sync.load_all(root)["Dragonfly-BBBBBBBBBBBB"] == moved["Dragonfly-BBBBBBBBBBBB"]
+    assert json.loads((data / "stats.json").read_text())["total"] == 5
+    print("OK migracao d-fly -> github.io sem trocar codigo")
     try:
         mod.copy(root, {"Dragonfly-j4Ce32soxrpe": "https://example.com/outra"}, limit_bytes=200)
         raise AssertionError("conflito nao detectado")

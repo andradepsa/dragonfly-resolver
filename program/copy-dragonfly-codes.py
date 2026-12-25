@@ -16,6 +16,16 @@ HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("sync_data", HERE / "sync-data.py")
 sync = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(sync)
 INDEX = "https://raw.githubusercontent.com/andradepsa/dragonfly/main/articles-index/{:04d}.json"
+# Paper page today (Paulo, 2026-12-24: out of Cloudflare): discipline repo
+# on GitHub Pages. The articles-index "base" still says d-fly.pages.dev;
+# do not copy that old address. Same map as fly/stats.html.
+REPOS = {"Mathematics": "mathematics", "Portuguese": "portuguese",
+         "English": "english", "Chemistry": "chemistry",
+         "Physics": "physics", "History": "history",
+         "Geography": "geography", "Biology": "biology",
+         "Philosophy": "philosophy", "Sociology": "sociology",
+         "Literature": "literature", "General Knowledge": "general-knowledge",
+         "Computer Science": "computer-science", "Game": "game"}
 SITEMAP = "https://www.matematico10.com.br/sitemap.xml"
 # Igual a central_codes.py (sentinela, nao alterado):
 ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -40,11 +50,16 @@ def papers(limit=0, opener=urllib.request.urlopen):
             raise
         for it in items:
             code, slug = str(it.get("code") or ""), str(it.get("slug") or "")
-            base = str(it.get("base") or "https://d-fly.pages.dev").rstrip("/")
             if not code or not slug:
                 continue
             full = code if code.startswith("Dragonfly-") else "Dragonfly-" + code
-            url = f"{base}/articles/{slug}/"
+            repo = REPOS.get(str(it.get("discipline") or ""))
+            if repo:
+                url = (f"https://andradepsa.github.io/dragonfly-{repo}"
+                       f"/articles/{slug}/")
+            else:  # unknown discipline: keep source base, never invent
+                base = str(it.get("base") or "https://d-fly.pages.dev").rstrip("/")
+                url = f"{base}/articles/{slug}/"
             if full in pairs and pairs[full] != url:
                 raise SystemExit(f"CONFLITO na fonte papers: {full}")
             pairs[full] = url
