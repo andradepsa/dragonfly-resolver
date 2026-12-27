@@ -1,4 +1,117 @@
 #!/usr/bin/env python3
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 13 | dragonfly-resolver/program/resolver.py | dgfly TOP 4 | estado: base local, producao e Worker
+# Resumo: registro e recuperacao local de codigo
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P01-invalidurl | parte InvalidURL | linha 0151
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P02-invalidcode | parte InvalidCode | linha 0153
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P03-codenotfound | parte CodeNotFound | linha 0155
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P04-corruptdata | parte CorruptData | linha 0157
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P05-duplicatecode | parte DuplicateCode | linha 0159
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P06-ratelimited | parte RateLimited | linha 0161
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P07-importconflict | parte ImportConflict | linha 0163
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P08-bad | parte _bad | linha 0167
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P09-norm-path | parte _norm_path | linha 0172
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P10-normalize-url | parte normalize_url | linha 0195
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P11-parse-code | parte parse_code | linha 0238
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P12-mint-suffix | parte mint_suffix | linha 0245
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P13-serialize | parte _serialize | linha 0250
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P14-atomic-write | parte _atomic_write | linha 0255
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P15-create-github-repo | parte create_github_repo | linha 0269
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P16-resolver | parte Resolver | linha 0284
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P17-serve | parte serve | linha 0519
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P18-main | parte main | linha 0591
+#   entrada: URL https | saida: codigo Dragonfly | quem chama: testes e manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly TOP 4, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 """Dragonfly Resolver — registro + recuperação (recuperador), teste local.
 
 Regras: só URL https pública, sem credenciais, sem loop do resolvedor;
@@ -34,19 +147,28 @@ MAX_URL_LEN = 2048
 UNRESERVED = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P01-invalidurl
 class InvalidURL(ValueError): pass
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P02-invalidcode
 class InvalidCode(ValueError): pass
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P03-codenotfound
 class CodeNotFound(LookupError): pass
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P04-corruptdata
 class CorruptData(RuntimeError): pass
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P05-duplicatecode
 class DuplicateCode(RuntimeError): pass
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P06-ratelimited
 class RateLimited(RuntimeError): pass
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P07-importconflict
 class ImportConflict(ValueError): pass
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P08-bad
 def _bad():
     raise InvalidURL("only a public https URL without credentials can be registered")
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P09-norm-path
 def _norm_path(path):
     # decodifica %XX de caractere não reservado (%41 -> A); resto em caixa alta
     def rep(m):
@@ -69,6 +191,7 @@ def _norm_path(path):
     return p or "/"
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P10-normalize-url
 def normalize_url(raw):
     s = str(raw or "").strip()
     if not s or len(s) > MAX_URL_LEN: _bad()
@@ -111,20 +234,24 @@ def normalize_url(raw):
     return f"https://{host_out}{_norm_path(u.path)}" + (f"?{query}" if query else "")
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P11-parse-code
 def parse_code(code):
     m = CODE_RE.match(str(code or "").strip())
     if not m: raise InvalidCode(f"invalid code: {code!r}")
     return m.group(1)
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P12-mint-suffix
 def mint_suffix():
     return "".join(secrets.choice(ALPHABET) for _ in range(12))
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P13-serialize
 def _serialize(mapping):
     return json.dumps(mapping, sort_keys=True, separators=(",", ":")).encode()
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P14-atomic-write
 def _atomic_write(path, data_bytes):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
@@ -138,6 +265,7 @@ def _atomic_write(path, data_bytes):
         raise
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P15-create-github-repo
 def create_github_repo(name, token=None, opener=urllib.request.urlopen):
     token = token or os.environ.get("GITHUB_TOKEN")
     if not token:
@@ -152,6 +280,7 @@ def create_github_repo(name, token=None, opener=urllib.request.urlopen):
         return json.load(r)
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P16-resolver
 class Resolver:
     """Registro + recuperação com pastas (shards) automáticas."""
 
@@ -386,6 +515,7 @@ class Resolver:
 
 
 # ---------- servidor local (mesmas rotas do vivo) ----------
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P17-serve
 def serve(root, port=8765, limit_bytes=DEFAULT_LIMIT, daily_limit_per_ip=20):
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     resolver = Resolver(root, limit_bytes)
@@ -457,6 +587,7 @@ def serve(root, port=8765, limit_bytes=DEFAULT_LIMIT, daily_limit_per_ip=20):
     ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
 
 
+# INDICE-MARCA dragonfly-resolver/program/resolver.py#P18-main
 if __name__ == "__main__":
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     port = int(sys.argv[2]) if len(sys.argv) > 2 else 8765

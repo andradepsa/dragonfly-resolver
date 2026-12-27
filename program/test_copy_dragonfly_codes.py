@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 19 | dragonfly-resolver/program/test_copy_dragonfly_codes.py | teste TOP 23 | estado: teste
+# Resumo: teste copia codigos e backup
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/program/test_copy_dragonfly_codes.py#P01-load | parte load | linha 0027
+#   entrada: codigos falsos | saida: passa ou falha | quem chama: copy-dragonfly-codes.yml
+#   erro que pega: divergencia desta parte contra o esperado do teste TOP 23, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_copy_dragonfly_codes.py#P02-fake | parte fake | linha 0033
+#   entrada: codigos falsos | saida: passa ou falha | quem chama: copy-dragonfly-codes.yml
+#   erro que pega: divergencia desta parte contra o esperado do teste TOP 23, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 """Teste isolado: limite baixo, poucos codigos, backup pequeno.
 Prova pasta cheia -> proxima pasta, velha intacta, nao duplica, conflito
 recusado, codigo resolve; backup snapshot+hash, sem duplicar identico e
@@ -6,11 +23,13 @@ sem apagar historico quando entra codigo novo."""
 import importlib.util, io, json, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
+# INDICE-MARCA dragonfly-resolver/program/test_copy_dragonfly_codes.py#P01-load
 def load(name, file):
     s = importlib.util.spec_from_file_location(name, HERE / file)
     m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 mod = load("copy_codes", "copy-dragonfly-codes.py")
 bak = load("backup_ids", "backup-identifiers.py")
+# INDICE-MARCA dragonfly-resolver/program/test_copy_dragonfly_codes.py#P02-fake
 def fake(payload):
     return lambda req, timeout=60: io.BytesIO(payload)
 p = mod.papers(2, opener=fake(json.dumps([

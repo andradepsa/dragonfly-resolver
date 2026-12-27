@@ -1,10 +1,40 @@
 #!/usr/bin/env python3
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 21 | dragonfly-resolver/program/test_resolver.py | teste dgfly | estado: teste
+# Resumo: provas cadastro e recuperacao
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P01-cadastrorecuperacao | parte CadastroRecuperacao | linha 0038
+#   entrada: URL falsa | saida: passa ou falha | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P02-pastaautomatica | parte PastaAutomatica | linha 0095
+#   entrada: URL falsa | saida: passa ou falha | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P03-servidorlocal | parte ServidorLocal | linha 0156
+#   entrada: URL falsa | saida: passa ou falha | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P04-main | parte main | linha 0199
+#   entrada: URL falsa | saida: passa ou falha | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 """Provas locais: cadastro, recuperação, formatos e pasta automática."""
 import json, re, tempfile, threading, unittest, urllib.request, urllib.error
 from pathlib import Path
 import resolver as R
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P01-cadastrorecuperacao
 class CadastroRecuperacao(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -61,6 +91,7 @@ class CadastroRecuperacao(unittest.TestCase):
         self.assertEqual(self.r.import_legacy(legacy)["added"], 0)  # não duplica
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P02-pastaautomatica
 class PastaAutomatica(unittest.TestCase):
     def test_bate_limite_cria_pasta_e_continua(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -121,6 +152,7 @@ class PastaAutomatica(unittest.TestCase):
                                    "private": False})])
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P03-servidorlocal
 class ServidorLocal(unittest.TestCase):
     def test_http_register_resolve_redirect(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -163,5 +195,6 @@ class ServidorLocal(unittest.TestCase):
                 self.assertIn(b"Dragonfly Resolver", resp.read())
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_resolver.py#P04-main
 if __name__ == "__main__":
     unittest.main(verbosity=2)

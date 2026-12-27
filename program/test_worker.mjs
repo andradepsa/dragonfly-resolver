@@ -1,3 +1,32 @@
+// INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+// AUX 22 | dragonfly-resolver/program/test_worker.mjs | teste dgfly | estado: teste
+// Resumo: teste Worker com KV falso
+// Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P01-kv | parte kv | linha 0039
+//   entrada: codigo falso | saida: passa ou falha | quem chama: manual
+//   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P02-fresh | parte fresh | linha 0045
+//   entrada: codigo falso | saida: passa ou falha | quem chama: manual
+//   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P03-call | parte call | linha 0047
+//   entrada: codigo falso | saida: passa ou falha | quem chama: manual
+//   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P04-ok | parte ok | linha 0051
+//   entrada: codigo falso | saida: passa ou falha | quem chama: manual
+//   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCAS-FIM
 // Local test: fake KV + fake data/ folder (raw GitHub). Run: node program/test_worker.mjs
 let dataFiles = {}; // "codes-0001.json" -> {code:url}
 globalThis.fetch = async (u) => {
@@ -6,15 +35,19 @@ globalThis.fetch = async (u) => {
     ? new Response(JSON.stringify(dataFiles[name]), { status: 200 })
     : new Response("not found", { status: 404 });
 };
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P01-kv
 const kv = () => { const m = new Map(); return { m,
   get: async k => m.get(k) ?? null,
   put: async (k, v) => m.set(k, v),
   list: async ({ prefix }) => ({ keys: [...m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) }; };
 let n = 0;
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P02-fresh
 const fresh = async () => (await import(`./worker.js?t=${++n}`)).default;
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P03-call
 const call = (w, env, method, path, body) => w.fetch(new Request("https://worker.test" + path,
   { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) }), env);
 let pass = 0, fail = 0;
+// INDICE-MARCA dragonfly-resolver/program/test_worker.mjs#P04-ok
 const ok = (name, cond) => { cond ? pass++ : fail++; console.log((cond ? "PASS " : "FAIL ") + name); };
 
 // 1. Register mints a random code; export (the future data file) has only code+URL

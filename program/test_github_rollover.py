@@ -1,4 +1,39 @@
 #!/usr/bin/env python3
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 20 | dragonfly-resolver/program/test_github_rollover.py | teste dgfly | estado: teste
+# Resumo: teste real virada pasta GitHub
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P01-test-repo-name | parte test_repo_name | linha 0071
+#   entrada: 300 registros | saida: repo teste novo | quem chama: test-rollover.yml manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P02-github | parte GitHub | linha 0082
+#   entrada: 300 registros | saida: repo teste novo | quem chama: test-rollover.yml manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P03-simulated-github | parte simulated_github | linha 0171
+#   entrada: 300 registros | saida: repo teste novo | quem chama: test-rollover.yml manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P04-main | parte main | linha 0213
+#   entrada: 300 registros | saida: repo teste novo | quem chama: test-rollover.yml manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P05-main | parte main | linha 0280
+#   entrada: 300 registros | saida: repo teste novo | quem chama: test-rollover.yml manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 """Real GitHub rollover test Paulo asked for.
 
 300 test registrations, limit lowered to 3000 bytes (real limit: 1 GB).
@@ -32,6 +67,7 @@ PARENT = "dragonfly-resolver"
 TEST_REPO = re.compile(r"^dragonfly-resolver-data-test-\d{4}$")
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P01-test-repo-name
 def test_repo_name(n):
     name = f"{PARENT}-data-test-{n:04d}"
     assert TEST_REPO.match(name), f"name outside the pattern: {name}"
@@ -42,6 +78,7 @@ CREATE_PAUSE = 60  # one child per minute (Paulo)
 ALPHABET = string.ascii_letters + string.digits
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P02-github
 class GitHub:
     """Minimal API client; opener is injectable for local simulation."""
 
@@ -130,6 +167,7 @@ class GitHub:
         return json.loads(base64.b64decode(cur["content"]))
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P03-simulated-github
 def simulated_github():
     """In-memory GitHub API stand-in for local runs without a token."""
     repos = {}
@@ -171,6 +209,7 @@ def simulated_github():
     return GitHub("simulated", opener, sleeper=lambda s: None)
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P04-main
 def main():
     token = os.environ.get("GH_PAT", "")
     if not token and os.environ.get("REQUIRE_GH_PAT"):
@@ -237,5 +276,6 @@ def main():
         shutil.rmtree(root)
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_github_rollover.py#P05-main
 if __name__ == "__main__":
     main()

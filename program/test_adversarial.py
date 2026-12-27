@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 18 | dragonfly-resolver/program/test_adversarial.py | teste dgfly | estado: teste
+# Resumo: provas adversariais falhas auditoria
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/program/test_adversarial.py#P01-falhas | parte Falhas | linha 0027
+#   entrada: casos ruins | saida: passa ou falha | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/test_adversarial.py#P02-main | parte main | linha 0181
+#   entrada: casos ruins | saida: passa ou falha | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do teste dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 """Provas adversariais das falhas 1-9 da auditoria (2026-12-21)."""
 import json, tempfile, threading, unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -6,6 +23,7 @@ from pathlib import Path
 import resolver as R
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_adversarial.py#P01-falhas
 class Falhas(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -159,5 +177,6 @@ class Falhas(unittest.TestCase):
         self.assertEqual(len(r.stats()["shards"]), 1)  # shard não virou à toa
 
 
+# INDICE-MARCA dragonfly-resolver/program/test_adversarial.py#P02-main
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,3 +1,14 @@
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 5 | dragonfly-resolver/.github/workflows/sync-10mais10.yml | dgfly 10+10 | estado: usado
+# Resumo: atualiza 10 consulta e 10 gerar
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/.github/workflows/sync-10mais10.yml#P01-job-sync | parte job-sync | linha 0024
+#   entrada: data codes | saida: paginas dgfly-consulta | quem chama: agendamento de hora em hora
+#   erro que pega: divergencia desta parte contra o esperado do dgfly 10+10, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 name: Sync 10 mais 10 dgfly
 # 10 paginas de consulta + 10 de gerar atras do dgfly, MMC na pagina principal.
 # Versao 2026-12-25 18:32 America/Sao_Paulo. Quem fez: andradepsageral2@gmail.com
@@ -9,6 +20,7 @@ concurrency:
   group: sync-10mais10
   cancel-in-progress: true
 jobs:
+# INDICE-MARCA dragonfly-resolver/.github/workflows/sync-10mais10.yml#P01-job-sync
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 20

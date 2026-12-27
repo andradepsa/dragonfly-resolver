@@ -1,3 +1,15 @@
+// INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+// AUX 101 | dragonfly-resolver/sw.js | dgfly | estado: usado
+// Resumo: service worker cache
+// Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+// INDICE-MARCA dragonfly-resolver/sw.js#P01-arquivo | parte arquivo | linha 0013
+//   entrada: pagina dgfly | saida: cache navegador | quem chama: navegador
+//   erro que pega: divergencia desta parte contra o esperado do dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCAS-FIM
+// INDICE-MARCA dragonfly-resolver/sw.js#P01-arquivo
 const CACHE = 'dragonfly-v1';
 const ASSETS = [
   '/',

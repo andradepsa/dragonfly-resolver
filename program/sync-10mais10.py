@@ -1,4 +1,27 @@
 #!/usr/bin/env python3
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 14 | dragonfly-resolver/program/sync-10mais10.py | dgfly 10+10 | estado: usado
+# Resumo: atualiza 10 consulta e 10 gerar
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/program/sync-10mais10.py#P01-run | parte run | linha 0040
+#   entrada: data codes | saida: paginas consulta e gera | quem chama: sync-10mais10.yml
+#   erro que pega: divergencia desta parte contra o esperado do dgfly 10+10, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/sync-10mais10.py#P02-main | parte main | linha 0047
+#   entrada: data codes | saida: paginas consulta e gera | quem chama: sync-10mais10.yml
+#   erro que pega: divergencia desta parte contra o esperado do dgfly 10+10, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCA dragonfly-resolver/program/sync-10mais10.py#P03-main | parte main | linha 0091
+#   entrada: data codes | saida: paginas consulta e gera | quem chama: sync-10mais10.yml
+#   erro que pega: divergencia desta parte contra o esperado do dgfly 10+10, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 """Atualiza as 10 paginas de consulta e 10 de gerar atras do dgfly.
 Versao 2026-12-25 18:32 America/Sao_Paulo. Quem fez: andradepsageral2@gmail.com
 10 sites GitHub (dgfly-consulta-01..10); em cada site, a pagina de consulta
@@ -13,12 +36,14 @@ import hashlib, json, os, subprocess, sys, tempfile
 VER = "2026-12-25 18:32 America/Sao_Paulo"
 TOKEN = os.environ.get("GH_PAT") or os.environ.get("GITHUB_TOKEN") or ""
 
+# INDICE-MARCA dragonfly-resolver/program/sync-10mais10.py#P01-run
 def run(cmd, cwd=None):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if r.returncode != 0:
         print("ERRO", cmd[0], r.stderr[-300:])
     return r.returncode == 0
 
+# INDICE-MARCA dragonfly-resolver/program/sync-10mais10.py#P02-main
 def main():
     tot = {}
     idx = json.load(open("data/index.json"))
@@ -62,5 +87,6 @@ def main():
     print("codigos", len(tot), "sites ok", ok, "de 10 (20 paginas)")
     return 0 if ok == 10 else 1
 
+# INDICE-MARCA dragonfly-resolver/program/sync-10mais10.py#P03-main
 if __name__ == "__main__":
     sys.exit(main())

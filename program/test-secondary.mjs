@@ -1,3 +1,38 @@
+// INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+// AUX 17 | dragonfly-resolver/program/test-secondary.mjs | teste anexo pausado | estado: teste pausado
+// Resumo: teste pagina secundaria
+// Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P01-reg | parte reg | linha 0048
+//   entrada: attach.html | saida: passa ou falha | quem chama: test-secondary.yml
+//   erro que pega: divergencia desta parte contra o esperado do teste anexo pausado, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P02-res | parte res | linha 0050
+//   entrada: attach.html | saida: passa ou falha | quem chama: test-secondary.yml
+//   erro que pega: divergencia desta parte contra o esperado do teste anexo pausado, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P03-waitout | parte waitOut | linha 0069
+//   entrada: attach.html | saida: passa ou falha | quem chama: test-secondary.yml
+//   erro que pega: divergencia desta parte contra o esperado do teste anexo pausado, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P04-attach | parte attach | linha 0071
+//   entrada: attach.html | saida: passa ou falha | quem chama: test-secondary.yml
+//   erro que pega: divergencia desta parte contra o esperado do teste anexo pausado, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P05-resolvedoc | parte resolveDoc | linha 0073
+//   entrada: attach.html | saida: passa ou falha | quem chama: test-secondary.yml
+//   erro que pega: divergencia desta parte contra o esperado do teste anexo pausado, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCAS-FIM
 import {readFileSync} from 'node:fs';
 const R=[];const t=(n,ok,io='')=>{R.push([n,ok?'PASS':'FAIL',io]);console.log((ok?'PASS':'FAIL')+' | '+n+' | '+io)};
 const html=readFileSync('attach.html','utf8'),idx=readFileSync('index.html','utf8');
@@ -9,7 +44,9 @@ const badges=[...html.matchAll(/attach-badge">([^<]+)/g)].map(m=>m[1]);t('selinh
 const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);t('links da pagina',links.length>0,links.join(' '));
 // API real: URL nova, mesma URL, outra URL, resolver cada uma
 const base='https://dragonfly-resolver.andradepsa-633.workers.dev';const stamp=Date.now();const u1='https://example.com/dragonfly-test-'+stamp+'-a',u2='https://example.com/dragonfly-test-'+stamp+'-b';
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P01-reg
 async function reg(u){const r=await fetch(base+'/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:u})});return[r.status,await r.text()]}
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P02-res
 async function res(c){const r=await fetch(base+'/api/resolve/'+encodeURIComponent(c));return[r.status,await r.text()]}
 try{let[s1,b1]=await reg(u1);let c1=(JSON.parse(b1).code||'');t('cadastrar URL nova -> identificador',s1<300&&!!c1,u1+' -> '+s1+' '+b1.slice(0,160));
 let[s1b,b1b]=await reg(u1);let c1b=(JSON.parse(b1b).code||'');t('mesma URL de novo -> mesmo identificador',c1&&c1===c1b,u1+' -> '+c1+' / '+c1b);
@@ -28,8 +65,11 @@ let docClick=null,lastBlob=null,lastAnchor=null;
 globalThis.document={getElementById:id=>els[id],addEventListener:(ev,fn)=>{if(ev==='click')docClick=fn},createElement:()=>{lastAnchor={click(){}};return lastAnchor}};
 URL.createObjectURL=b=>{lastBlob=b;return'blob:test'};
 eval(js);
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P03-waitout
 const waitOut=async()=>{for(let i=0;i<200;i++){const s=els.attachOut.textContent;if(s&&!s.includes('Waiting'))return s;await new Promise(r=>setTimeout(r,50))}return els.attachOut.textContent};
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P04-attach
 async function attach(name,bytes){els.attachOut.textContent='';const f={name,type:'application/octet-stream',size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};els.attachFile.onchange({target:{files:[f]}});return waitOut()}
+// INDICE-MARCA dragonfly-resolver/program/test-secondary.mjs#P05-resolvedoc
 async function resolveDoc(code){els.code.value=code;els.out2.textContent='';lastBlob=null;await docClick({target:{id:'resBtn'},preventDefault(){},stopPropagation(){}});return els.out2.textContent}
 const enc=new TextEncoder();
 for(const ext of['pdf','docx','xlsx','pptx','tex']){const data=enc.encode(('paper '+ext+' ').repeat(200));const out=await attach('paper.'+ext,data);const code=(out.match(/Dragonfly-[A-Za-z0-9]{12}/)||[])[0];let back='';if(code){const o=JSON.parse(store.get('file:'+code));o.available_at=0;store.set('file:'+code,JSON.stringify(o));back=await resolveDoc(code)}const got=lastBlob?new Uint8Array(await lastBlob.arrayBuffer()):new Uint8Array();t('anexo '+ext+' cadastrar -> identificador -> resolver igual',!!code&&back==='paper.'+ext&&Buffer.from(got).equals(Buffer.from(data)),'paper.'+ext+' '+data.length+'B -> '+out+' -> volta '+got.length+'B')}

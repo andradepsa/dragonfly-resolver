@@ -1,3 +1,68 @@
+// INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+// AUX 23 | dragonfly-resolver/program/worker.js | TOP 11 ou dgfly | estado: usado, Auditor nao chama
+// Resumo: servidor envio sem login ou resolvedor dgfly
+// Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P01-json | parte json | linha 0078
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P02-mint | parte mint | linha 0081
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P03-urlkey | parte urlKey | linha 0091
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P04-validurl | parte validUrl | linha 0097
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P05-datamap | parte dataMap | linha 0108
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P06-rateok | parte rateOk | linha 0121
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P07-register | parte register | linha 0130
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P08-resolvecode | parte resolveCode | linha 0148
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P09-countopen | parte countOpen | linha 0156
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P10-exportall | parte exportAll | linha 0165
+//   entrada: paper aprovado ou URL | saida: inbox GitHub ou codigo e URL | quem chama: Cloudflare, so envio real
+//   erro que pega: divergencia desta parte contra o esperado do TOP 11 ou dgfly, com prova, nunca silencio
+//   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+//   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+//   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+// INDICE-MARCAS-FIM
 // Dragonfly Resolver — new project only. data/ stores only code + URL.
 // Counts live only in KV (n:<code>, n:total): aggregate numbers, no IP/personal data.
 // Register: KV (binding CODES) -> /export -> GitHub sync -> data/codes-0001.json
@@ -9,8 +74,10 @@ const CODE_RE = /^(?:Dragonfly-|(?:DRA|GON|FLY|DRAGONFLY)[-_.~])[A-Za-z0-9]{12}$
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
 let cache = { at: 0, map: null };
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P01-json
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P02-mint
 function mint(format) { // secure random suffix, rejection sampling (no modulo bias)
   let s = "";
   while (s.length < 12) {
@@ -20,11 +87,13 @@ function mint(format) { // secure random suffix, rejection sampling (no modulo b
   return (FORMAT_RE.test(format || "") ? format : "Dragonfly-") + s;
 }
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P03-urlkey
 async function urlKey(url) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
   return "u:" + [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P04-validurl
 function validUrl(raw) {
   if (typeof raw !== "string" || raw.length > 2048) return null;
   try {
@@ -35,6 +104,7 @@ function validUrl(raw) {
 }
 
 // The data/ folder is the source of truth: codes-0001.json, codes-0002.json, ...
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P05-datamap
 async function dataMap() {
   if (cache.map && Date.now() - cache.at < 60000) return cache.map;
   const map = {};
@@ -47,6 +117,7 @@ async function dataMap() {
   return map;
 }
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P06-rateok
 async function rateOk(kv) { // global cap per minute; no IP or personal data stored
   const k = "r:" + Math.floor(Date.now() / 60000);
   const n = Number(await kv.get(k) || 0);
@@ -55,6 +126,7 @@ async function rateOk(kv) { // global cap per minute; no IP or personal data sto
   return true;
 }
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P07-register
 async function register(req, env) {
   const body = await req.json().catch(() => null);
   const url = validUrl(body && body.url);
@@ -72,6 +144,7 @@ async function register(req, env) {
   return json({ code, url, existing: false }, 201);
 }
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P08-resolvecode
 async function resolveCode(code, env) {
   if (!CODE_RE.test(code)) return null;
   const data = await dataMap();               // 1) the data/ folder
@@ -79,6 +152,7 @@ async function resolveCode(code, env) {
   const alt = "Dragonfly-" + code.slice(-12); if (data[alt]) return data[alt]; return (await env.CODES.get("c:" + code)) || env.CODES.get("c:" + alt);           // 2) just registered, not synced yet
 }
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P09-countopen
 async function countOpen(code, env) { // +1 for this code and for the total; returns code count
   const n = Number(await env.CODES.get("n:" + code) || 0) + 1;
   const t = Number(await env.CODES.get("n:total") || 0) + 1;
@@ -87,6 +161,7 @@ async function countOpen(code, env) { // +1 for this code and for the total; ret
   return n;
 }
 
+// INDICE-MARCA dragonfly-resolver/program/worker.js#P10-exportall
 async function exportAll(env) {
   const out = {}; let cursor;
   do {

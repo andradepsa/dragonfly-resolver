@@ -1,3 +1,15 @@
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 11 | dragonfly-resolver/program/build-secondary.py | dgfly anexo pausado | estado: pausado junto com anexo
+# Resumo: monta pagina secundaria anexo
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/program/build-secondary.py#P01-arquivo | parte arquivo | linha 0013
+#   entrada: index.html | saida: attach.html | quem chama: restore e test-secondary
+#   erro que pega: divergencia desta parte contra o esperado do dgfly anexo pausado, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
+# INDICE-MARCA dragonfly-resolver/program/build-secondary.py#P01-arquivo
 from pathlib import Path
 src = Path('index.html').read_text()
 css = '.attach-badges{display:flex;justify-content:space-between;gap:8px;width:100%;margin-top:16px}.attach-badge{border:1px solid #dbeafe;border-radius:999px;padding:7px 10px;font-weight:700;white-space:nowrap}.attach-drop{border:2px dashed #38bdf8;border-radius:16px;padding:28px;text-align:center;cursor:pointer}'

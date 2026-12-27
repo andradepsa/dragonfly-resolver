@@ -1,3 +1,14 @@
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 7 | dragonfly-resolver/.github/workflows/test-rollover.yml | dgfly teste | estado: teste, sem uso em producao
+# Resumo: teste real virada pasta dados
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/.github/workflows/test-rollover.yml#P01-job-test | parte job-test | linha 0021
+#   entrada: 300 registros teste | saida: repo teste novo | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly teste, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 name: Test rollover (manual only)
 # Paulo's real GitHub test: 300 registrations, lowered limit, and see if
 # another project is created automatically at the limit. Manual only:
@@ -6,6 +17,7 @@ on:
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
+# INDICE-MARCA dragonfly-resolver/.github/workflows/test-rollover.yml#P01-job-test
   test:
     runs-on: ubuntu-latest
     steps:

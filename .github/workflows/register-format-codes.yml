@@ -1,9 +1,21 @@
+# INDICE-MARCAS-INICIO (Paulo, 2026-12-27 09:53 America/Sao_Paulo)
+# AUX 3 | dragonfly-resolver/.github/workflows/register-format-codes.yml | dgfly | estado: manual, uso pontual
+# Resumo: registra codigos dos formatos
+# Buscar a marca leva do indice direto a parte e da parte ao indice. Parte nova numero novo no fim, nunca trocar.
+# INDICE-MARCA dragonfly-resolver/.github/workflows/register-format-codes.yml#P01-job-register | parte job-register | linha 0019
+#   entrada: formatos de codigo | saida: codigos registrados | quem chama: manual
+#   erro que pega: divergencia desta parte contra o esperado do dgfly, com prova, nunca silencio
+#   teste: conferir_indice_marcas.py bom passa ruim barra e rodada do Auditor do TOP
+#   dependencia: arquivo pronto no GitHub | proibicao: nao chamar Cloudflare vazio teste ou codigo por codigo, cota 100 mil
+#   volta atras: versao anterior no Git, sem apagar relatorio, producao sem parar
+# INDICE-MARCAS-FIM
 name: Register format codes 2026-12-23
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+# INDICE-MARCA dragonfly-resolver/.github/workflows/register-format-codes.yml#P01-job-register
   register:
     runs-on: ubuntu-latest
     steps:
