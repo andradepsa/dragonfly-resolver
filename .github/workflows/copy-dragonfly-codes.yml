@@ -23,7 +23,7 @@ name: copy-dragonfly-codes
         required: true
         default: "3"
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "37 6 * * *"
 permissions:
   contents: write
 concurrency:
