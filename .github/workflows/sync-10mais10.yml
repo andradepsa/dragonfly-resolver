@@ -27,7 +27,19 @@ jobs:
     steps:
       - name: Relogio unico pasta central
         run: |
-          curl -fsSL https://raw.githubusercontent.com/andradepsa/dragonfly/main/program/relogio.py -o /tmp/relogio.py
+          # Redundancia 503 (Paulo 2026-12-27): tenta de novo e caminho reserva, nunca desiste na primeira falha
+          ok=""
+          for tentativa in 1 2 3; do
+            if curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors --connect-timeout 10 --max-time 60 https://raw.githubusercontent.com/andradepsa/dragonfly/main/program/relogio.py -o /tmp/relogio.py && grep -q "AUX 120" /tmp/relogio.py && python3 -m py_compile /tmp/relogio.py; then ok=raw; break; fi
+            echo "raw falhou tentativa $tentativa"
+            if curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors --connect-timeout 10 --max-time 60 -H "Accept: application/vnd.github.raw" https://api.github.com/repos/andradepsa/dragonfly/contents/program/relogio.py -o /tmp/relogio.py && grep -q "AUX 120" /tmp/relogio.py && python3 -m py_compile /tmp/relogio.py; then ok=api; break; fi
+            echo "api falhou tentativa $tentativa"
+            if curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors --connect-timeout 10 --max-time 60 https://raw.githack.com/andradepsa/dragonfly/main/program/relogio.py -o /tmp/relogio.py && grep -q "AUX 120" /tmp/relogio.py && python3 -m py_compile /tmp/relogio.py; then ok=githack; break; fi
+            echo "githack falhou tentativa $tentativa"
+            sleep 10
+          done
+          [ -n "$ok" ] || { echo "ERRO: relogio nao baixou de nenhum caminho"; exit 1; }
+          echo "relogio baixado via $ok"
           python3 /tmp/relogio.py | tee /tmp/relogio.json
           python3 -c "import json,sys; d=json.load(open('/tmp/relogio.json')); sys.exit(1 if d['alerta_divergencia'] else 0)"
       - uses: actions/checkout@v4
