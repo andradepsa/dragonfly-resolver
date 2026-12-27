@@ -1,0 +1,15 @@
+# Cache navegador (Paulo 2026-12-26): principal curto, icone forte, dado curto.
+/
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+/index.html
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+/attach.html
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+/icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/data/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
